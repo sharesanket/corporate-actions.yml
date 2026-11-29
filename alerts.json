@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T20:31:13+05:30",
+ "updated": "2026-11-29T20:35:37+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,33 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106873643",
+   "source_id": "NSE:106873643",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "undisclosed",
+   "order_size": "UNDISCLOSED",
+   "announcement_category": "Oil Exploration/Production",
+   "exchange": "NSE",
+   "company": "Jindal Drilling And Industries Limited",
+   "symbol": "JINDRILL",
+   "title": "Bagging/Receiving of orders/contracts",
+   "details": "Jindal Drilling And Industries Limited has informed the Exchange about Bagging/Receiving of orders/contracts vide two Notifications of Awards from Oil & Natural Gas Corporation Limited.",
+   "order_value_crore": null,
+   "market_cap_crore": 1436.3,
+   "order_percent_of_mcap": null,
+   "trailing_pe": 11.49,
+   "price_to_book": 0.74,
+   "fifty_two_week_high": 704.4,
+   "fifty_two_week_low": 440.1,
+   "time": "29-Nov-2026 20:31:52",
+   "link": "https://nsearchives.nseindia.in/corporate/JINDRILL_29112026203125_AwardofContractsigned.pdf",
+   "pdf_text_extracted": true,
+   "detected_at": "2026-11-29T20:35:35+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-11-29T20:35:37+05:30"
+  },
   {
    "id": "order-NSE:106873511",
    "source_id": "NSE:106873511",
@@ -480,7 +507,7 @@
    "detected_at": "2026-11-27T14:44:17+05:30",
    "telegram_notified": false,
    "order_size": "UNDISCLOSED",
-   "trailing_pe": 18.37,
+   "trailing_pe": 18.39,
    "price_to_book": 1.52,
    "fifty_two_week_high": 394.9,
    "fifty_two_week_low": 146.65,
