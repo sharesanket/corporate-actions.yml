@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T17:40:41+05:30",
+ "updated": "2026-11-29T17:45:42+05:30",
  "folders": [
   {
    "id": "emas",
@@ -480,7 +480,7 @@
    "detected_at": "2026-11-27T14:44:17+05:30",
    "telegram_notified": false,
    "order_size": "UNDISCLOSED",
-   "trailing_pe": 18.39,
+   "trailing_pe": 18.37,
    "price_to_book": 1.52,
    "fifty_two_week_high": 394.9,
    "fifty_two_week_low": 146.65,
