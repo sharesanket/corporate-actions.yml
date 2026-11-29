@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T06:01:24.151697+05:30",
+  "updated": "2026-11-29T06:06:51.715126+05:30",
   "alerts": [
     {
       "symbol": "SFCTECH",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.147907+05:30"
+      "processed_at": "2026-11-29T06:06:51.710037+05:30"
     },
     {
       "symbol": "SETCO",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmp7f9efetw.pdf",
+        "source_file": "tmpguvir0_9.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.147987+05:30"
+      "processed_at": "2026-11-29T06:06:51.710140+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148020+05:30"
+      "processed_at": "2026-11-29T06:06:51.710186+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148053+05:30"
+      "processed_at": "2026-11-29T06:06:51.710228+05:30"
     },
     {
       "symbol": "MKJEWELS",
@@ -414,7 +414,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148079+05:30"
+      "processed_at": "2026-11-29T06:06:51.710265+05:30"
     },
     {
       "symbol": "LEXUS",
@@ -472,7 +472,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148101+05:30"
+      "processed_at": "2026-11-29T06:06:51.710298+05:30"
     },
     {
       "symbol": "SFCTECH",
@@ -530,7 +530,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148123+05:30"
+      "processed_at": "2026-11-29T06:06:51.710328+05:30"
     },
     {
       "symbol": "KSERASERA",
@@ -588,7 +588,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148144+05:30"
+      "processed_at": "2026-11-29T06:06:51.710363+05:30"
     },
     {
       "symbol": "BCSSL",
@@ -646,7 +646,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148166+05:30"
+      "processed_at": "2026-11-29T06:06:51.710413+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -704,7 +704,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148187+05:30"
+      "processed_at": "2026-11-29T06:06:51.710450+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -762,7 +762,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-29T06:01:24.148206+05:30"
+      "processed_at": "2026-11-29T06:06:51.710481+05:30"
     },
     {
       "symbol": "GVPTECH",
