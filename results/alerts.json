@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T08:21:36.853104+05:30",
+  "updated": "2026-11-30T08:26:40.156065+05:30",
   "alerts": [
     {
       "symbol": "SFCTECH",
@@ -98,7 +98,7 @@
       "pdf_extraction": {
         "status": "not_extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
-        "reason": "403 Client Error: Forbidden for url: https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf"
+        "reason": "No recognisable NSE standalone/consolidated results tables found"
       },
       "id": "SFCTECH|Q2 FY2026-27|2026-11-23|https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
       "category": "results",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:21:36.850184+05:30"
+      "processed_at": "2026-11-30T08:26:40.152759+05:30"
     },
     {
       "symbol": "SETCO",
@@ -184,8 +184,8 @@
           "revenue_growth_available": true
         }
       },
-      "data_status": "Official NSE PDF downloaded; figures extracted where table rows were reliably recognised. Existing verified values preserved.",
-      "financial_units": "INR crore (EPS in INR/share)",
+      "data_status": "NSE board-meeting outcome detected; checking official PDF for financial-results tables",
+      "financial_units": "Not specified",
       "pdf_extraction": {
         "status": "extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/SETCO_27112026160110_FINAL_SIGNED_OUTCOME_27112026.pdf",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmp1ommkq9g.pdf",
+        "source_file": "tmpf39nkksj.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372395+05:30"
+      "processed_at": "2026-11-30T08:26:40.152832+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372424+05:30"
+      "processed_at": "2026-11-30T08:26:40.152860+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372449+05:30"
+      "processed_at": "2026-11-30T08:26:40.152884+05:30"
     },
     {
       "symbol": "MKJEWELS",
@@ -414,7 +414,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372469+05:30"
+      "processed_at": "2026-11-30T08:26:40.152907+05:30"
     },
     {
       "symbol": "LEXUS",
@@ -472,7 +472,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372488+05:30"
+      "processed_at": "2026-11-30T08:26:40.152927+05:30"
     },
     {
       "symbol": "SFCTECH",
@@ -530,7 +530,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372504+05:30"
+      "processed_at": "2026-11-30T08:26:40.152945+05:30"
     },
     {
       "symbol": "KSERASERA",
@@ -588,7 +588,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372523+05:30"
+      "processed_at": "2026-11-30T08:26:40.152962+05:30"
     },
     {
       "symbol": "BCSSL",
@@ -646,7 +646,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372540+05:30"
+      "processed_at": "2026-11-30T08:26:40.152982+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -704,7 +704,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372557+05:30"
+      "processed_at": "2026-11-30T08:26:40.152999+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -762,7 +762,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T08:20:33.372574+05:30"
+      "processed_at": "2026-11-30T08:26:40.153037+05:30"
     },
     {
       "symbol": "GVPTECH",
