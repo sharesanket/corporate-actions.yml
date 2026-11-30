@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 from datetime import datetime, timedelta
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
@@ -31,6 +32,7 @@ CATEGORY = "order_wins"
 LOOKBACK_DAYS = 2
 MAX_STATE = 5000
 MAX_PDF_BYTES = 12 * 1024 * 1024
+MAX_PDF_PAGES = 30
 NSE_BASE_URL = "https://www.nseindia.com"
 
 BOT_TOKEN = os.getenv("RESULTS_TELEGRAM_BOT_TOKEN", "")
@@ -210,6 +212,7 @@ SUBFOLDERS = [
 ]
 
 _fundamentals_cache = {}
+_pdf_session = None
 
 
 def now_ist():
@@ -498,85 +501,129 @@ def normalize_nse_pdf_url(raw_url):
     return url
 
 
-def extract_pdf_text(pdf_url):
-    """Download and extract text from an NSE PDF; fail safely if unavailable."""
-    if not pdf_url or PdfReader is None:
-        if PdfReader is None:
-            print("pypdf is not installed; PDF extraction skipped.")
+def _get_pdf_session():
+    """NSE session with cookies, so PDF downloads look like browser requests."""
+    global _pdf_session
 
-        return ""
+    if _pdf_session is None:
+        session = requests.Session()
+        session.headers.update(HEADERS)
+
+        try:
+            session.get(NSE_BASE_URL, timeout=20)
+        except Exception:
+            pass
+
+        _pdf_session = session
+
+    return _pdf_session
+
+
+def extract_pdf_text(pdf_url):
+    """
+    Download and extract text from an NSE PDF.
+
+    Returns (text, status). Never raises, so one bad PDF cannot stop the scan.
+    The status explains what happened and is saved on the alert.
+    """
+    if not pdf_url:
+        return "", "PDF not read: this announcement has no exchange PDF link."
+
+    if PdfReader is None:
+        return "", (
+            "PDF not read: pypdf is not installed. "
+            "Add pypdf to requirements-orders.txt."
+        )
 
     try:
-        response = requests.get(
+        response = _get_pdf_session().get(
             pdf_url,
             headers={
-                **HEADERS,
                 "Referer": NSE_BASE_URL + "/",
+                "Accept": "application/pdf,*/*;q=0.8",
             },
             timeout=(10, 35),
             stream=True,
         )
+
+        if response.status_code in (401, 403):
+            return "", (
+                f"Exchange refused the PDF download "
+                f"(HTTP {response.status_code}). Open the filing from the link."
+            )
 
         response.raise_for_status()
 
         chunks = []
         total = 0
 
-        for chunk in response.iter_content(
-            chunk_size=64 * 1024
-        ):
+        for chunk in response.iter_content(chunk_size=64 * 1024):
             if not chunk:
                 continue
 
             total += len(chunk)
 
             if total > MAX_PDF_BYTES:
-                print(
-                    "NSE PDF exceeds size limit; extraction skipped."
+                return "", (
+                    "PDF is larger than the size limit. "
+                    "Open the filing from the link."
                 )
-                return ""
 
             chunks.append(chunk)
 
         content = b"".join(chunks)
 
         if not content.startswith(b"%PDF"):
-            print(
-                f"NSE attachment is not a readable PDF: {pdf_url}"
+            return "", (
+                "The exchange returned a web page instead of a PDF. "
+                "Open the filing from the link."
             )
-            return ""
 
-        from io import BytesIO
-
-        reader = PdfReader(
-            BytesIO(content),
-            strict=False,
-        )
+        reader = PdfReader(BytesIO(content), strict=False)
+        total_pages = len(reader.pages)
 
         pages = []
 
-        for page in reader.pages[:30]:
+        for page in reader.pages[:MAX_PDF_PAGES]:
             try:
                 pages.append(page.extract_text() or "")
 
             except Exception:
                 continue
 
-        extracted = "\n".join(pages).strip()
+        text = "\n".join(pages).strip()
 
-        if not extracted:
-            print(
-                f"No selectable text found in NSE PDF: {pdf_url}"
+        if text:
+            return text, (
+                f"Extracted text from {min(total_pages, MAX_PDF_PAGES)} "
+                "PDF page(s). Check the filing for tables or scanned pages."
             )
 
-        return extracted
+        return "", (
+            f"PDF has {total_pages} page(s) with no selectable text. "
+            "Open the filing."
+        )
 
     except Exception as error:
-        print(
-            "NSE PDF download/extraction failed "
-            f"for {pdf_url}: {error}"
+        return "", (
+            f"PDF download failed ({error.__class__.__name__}). "
+            "Open the filing from the link."
         )
-        return ""
+
+
+def attach_pdf(item):
+    """
+    Read the NSE PDF once per filing and store the text and status on the item.
+    Safe to call more than once.
+    """
+    if "_pdf_status" in item:
+        return
+
+    link = normalize_nse_pdf_url(item.get("link"))
+    text, status = extract_pdf_text(link)
+
+    item["_pdf_text"] = text
+    item["_pdf_status"] = status
 
 
 def company_fundamentals(symbol):
@@ -595,31 +642,35 @@ def company_fundamentals(symbol):
     try:
         info = yf.Ticker(ticker).info or {}
 
-        def number(key, divisor=1):
-            raw = info.get(key)
+        def number(*keys, divisor=1):
+            """Return the first valid numeric value among the given keys."""
+            for key in keys:
+                raw = info.get(key)
 
-            try:
-                value = float(raw)
+                try:
+                    value = float(raw)
 
-                if value != value or value in (
-                    float("inf"),
-                    float("-inf"),
-                ):
-                    return None
+                    if value != value or value in (
+                        float("inf"),
+                        float("-inf"),
+                    ):
+                        continue
 
-                return round(value / divisor, 2)
+                    return round(value / divisor, 2)
 
-            except (
-                TypeError,
-                ValueError,
-                OverflowError,
-            ):
-                return None
+                except (TypeError, ValueError, OverflowError):
+                    continue
+
+            return None
 
         result = {
+            "current_price": number(
+                "currentPrice",
+                "regularMarketPrice",
+            ),
             "market_cap_crore": number(
                 "marketCap",
-                10_000_000,
+                divisor=10_000_000,
             ),
             "trailing_pe": number("trailingPE"),
             "price_to_book": number("priceToBook"),
@@ -798,6 +849,8 @@ def _contains_order_win(text):
 def is_bagging(item):
     """
     Detect order wins from NSE title, category, details and PDF text.
+    The PDF is read for every filing that could be an order, so the
+    alert always records whether the PDF was read.
     """
     text = " ".join(
         str(item.get(key) or "")
@@ -809,6 +862,7 @@ def is_bagging(item):
     )
 
     if _contains_order_win(text):
+        attach_pdf(item)
         return True
 
     # Only inspect PDFs for potentially relevant announcements.
@@ -824,13 +878,11 @@ def is_bagging(item):
     if not possible_order:
         return False
 
-    pdf_text = extract_pdf_text(
-        normalize_nse_pdf_url(item.get("link"))
-    )
+    attach_pdf(item)
+
+    pdf_text = item.get("_pdf_text") or ""
 
     if pdf_text:
-        item["_pdf_text"] = pdf_text
-
         combined = text + "\n" + pdf_text
 
         if _contains_order_win(combined):
@@ -840,6 +892,8 @@ def is_bagging(item):
 
 
 def build_alert(item):
+    attach_pdf(item)
+
     source_link = normalize_nse_pdf_url(
         item.get("link")
     )
@@ -850,13 +904,11 @@ def build_alert(item):
     )
 
     pdf_text = item.get("_pdf_text") or ""
+    pdf_status = item.get("_pdf_status") or ""
 
     order_crore = order_value_crore(
         announcement_text
     )
-
-    if order_crore is None and not pdf_text and source_link:
-        pdf_text = extract_pdf_text(source_link)
 
     if order_crore is None and pdf_text:
         order_crore = order_value_crore(pdf_text)
@@ -902,6 +954,7 @@ def build_alert(item):
             if order_crore is not None
             else None
         ),
+        "current_price": fundamentals.get("current_price"),
         "market_cap_crore": (
             round(mcap_crore, 2)
             if mcap_crore is not None
@@ -919,6 +972,7 @@ def build_alert(item):
         "time": item["time"],
         "link": source_link,
         "pdf_text_extracted": bool(pdf_text),
+        "pdf_text_status": pdf_status,
         "detected_at": now_ist(),
         "telegram_notified": False,
     }
@@ -939,6 +993,14 @@ def send_telegram(alert):
         else "Not disclosed"
     )
 
+    price = alert.get("current_price")
+
+    price_text = (
+        f"₹{price:,.2f}"
+        if price is not None
+        else "Not available"
+    )
+
     percent = alert.get(
         "order_percent_of_mcap"
     )
@@ -953,6 +1015,7 @@ def send_telegram(alert):
         "SHARE SANKET - ORDER WIN\n\n"
         f"Company: {alert['company']} ({alert['symbol']})\n"
         f"Exchange: {alert['exchange']}\n"
+        f"Current price: {price_text}\n"
         f"Announcement: {alert['title']}\n"
         f"Order value: {value_text}\n"
         f"Size: {alert.get('order_size') or 'UNDISCLOSED'} "
