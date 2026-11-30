@@ -624,6 +624,10 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
           displayedLabels[key] = true;
         }
       });
+
+      // PDF status from the scanner. Shows why the filing text was or was not read.
+      var pdfStatus = a.pdf_text_status || 'PDF status not saved yet. The next scanner run will add it.';
+      addRow('PDF text extraction', pdfStatus, 'Scanner');
     }
 
     if (a.link && /^https?:\/\//i.test(a.link)) {
