@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T16:35:45.060803+05:30",
+  "updated": "2026-11-30T16:41:50.477557+05:30",
   "alerts": [
     {
       "symbol": "SFCTECH",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057746+05:30"
+      "processed_at": "2026-11-30T16:41:50.473400+05:30"
     },
     {
       "symbol": "SETCO",
@@ -184,8 +184,8 @@
           "revenue_growth_available": true
         }
       },
-      "data_status": "Official NSE PDF downloaded; figures extracted where table rows were reliably recognised. Existing verified values preserved.",
-      "financial_units": "INR crore (EPS in INR/share)",
+      "data_status": "NSE board-meeting outcome detected; checking official PDF for financial-results tables",
+      "financial_units": "Not specified",
       "pdf_extraction": {
         "status": "extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/SETCO_27112026160110_FINAL_SIGNED_OUTCOME_27112026.pdf",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmpzu97yap3.pdf",
+        "source_file": "tmp629ahrhl.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057845+05:30"
+      "processed_at": "2026-11-30T16:41:50.473480+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057873+05:30"
+      "processed_at": "2026-11-30T16:41:50.473513+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057901+05:30"
+      "processed_at": "2026-11-30T16:41:50.473545+05:30"
     },
     {
       "symbol": "MKJEWELS",
@@ -414,7 +414,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057921+05:30"
+      "processed_at": "2026-11-30T16:41:50.473571+05:30"
     },
     {
       "symbol": "LEXUS",
@@ -472,7 +472,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057938+05:30"
+      "processed_at": "2026-11-30T16:41:50.473596+05:30"
     },
     {
       "symbol": "SFCTECH",
@@ -530,7 +530,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057954+05:30"
+      "processed_at": "2026-11-30T16:41:50.473619+05:30"
     },
     {
       "symbol": "KSERASERA",
@@ -588,7 +588,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057973+05:30"
+      "processed_at": "2026-11-30T16:41:50.473640+05:30"
     },
     {
       "symbol": "BCSSL",
@@ -646,7 +646,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.057987+05:30"
+      "processed_at": "2026-11-30T16:41:50.473663+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -704,7 +704,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.058004+05:30"
+      "processed_at": "2026-11-30T16:41:50.473684+05:30"
     },
     {
       "symbol": "ARSHIYA",
@@ -762,7 +762,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-11-30T16:35:45.058019+05:30"
+      "processed_at": "2026-11-30T16:41:50.473704+05:30"
     },
     {
       "symbol": "GVPTECH",
