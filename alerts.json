@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T03:35:46+05:30",
+ "updated": "2026-12-01T03:40:49+05:30",
  "folders": [
   {
    "id": "emas",
@@ -259,7 +259,7 @@
    "order_value_crore": 0.48,
    "market_cap_crore": 745.2,
    "order_percent_of_mcap": 0.06,
-   "trailing_pe": 21.08,
+   "trailing_pe": 20.91,
    "price_to_book": 0.98,
    "fifty_two_week_high": 110.5,
    "fifty_two_week_low": 60.1,
@@ -491,7 +491,7 @@
    "order_value_crore": null,
    "market_cap_crore": 1577.01,
    "order_percent_of_mcap": null,
-   "trailing_pe": 12.62,
+   "trailing_pe": 8.23,
    "price_to_book": 0.81,
    "fifty_two_week_high": 704.4,
    "fifty_two_week_low": 440.1,
