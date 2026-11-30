@@ -1,5 +1,3 @@
-
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -604,6 +602,15 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     // Keep the standard Yahoo Finance fundamentals visible even when an older
     // feed record omitted one of the fields. Missing source data is not guessed.
     if (isOrder) {
+      var priceValue = numeric(findDetail(['current_price', 'Current price']));
+      if (!displayedLabels['current price']) {
+        addRow('Current price',
+          priceValue === null ? null :
+            '₹' + priceValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          'Yahoo Finance');
+        displayedLabels['current price'] = true;
+      }
+
       var fundamentalRows = [
         ['P/E', ['trailing_pe', 'P/E', 'Trailing P/E', 'Trailing PE']],
         ['Price-to-book', ['price_to_book', 'Price-to-book', 'Price to book']],
@@ -640,7 +647,7 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
         h('span', { class: 'name', text: a.company || a.symbol || 'Unknown company' }),
         h('span', { class: 'title', text: a.title || '' }),
         h('span', { class: 'meta' }, h('span', { class: 'tag f-' + safeId(a.folder || ''), text: tagText }), h('span', { class: 'sym', text: a.symbol || '' }), h('span', { class: 'time', text: timeText(a) }))),
-      h('span', { class: 'right' }, h('span', { class: 'price', text: fmtPrice(a.price) }), h('span', { class: 'chg ' + chg.cls, text: chg.text })));
+      h('span', { class: 'right' }, h('span', { class: 'price', text: fmtPrice(a.price != null ? a.price : a.current_price) }), h('span', { class: 'chg ' + chg.cls, text: chg.text })));
     var star = h('button', { type: 'button', class: 'star', 'data-key': 'st:' + id, 'aria-pressed': isWatched(a.symbol) ? 'true' : 'false', 'aria-label': (isWatched(a.symbol) ? 'Remove ' : 'Add ') + (a.symbol || 'stock') + (isWatched(a.symbol) ? ' from watchlist' : ' to watchlist'), onclick: function () { focusKey = 'st:' + id; toggleWatch(a.symbol); } });
     star.appendChild(icon('star'));
     return h('article', { class: 'alert' + (open ? ' open' : '') }, h('div', { class: 'alert-row' }, expand, star), open ? detailsEl(a, id) : null);
