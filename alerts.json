@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T17:55:49+05:30",
+ "updated": "2026-11-30T18:01:02+05:30",
  "folders": [
   {
    "id": "emas",
@@ -128,6 +128,35 @@
  ],
  "alerts": [
   {
+   "id": "order-NSE:106874443",
+   "source_id": "NSE:106874443",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "undisclosed",
+   "order_size": "UNDISCLOSED",
+   "announcement_category": "Textiles - Cotton",
+   "exchange": "NSE",
+   "company": "Maral Overseas Limited",
+   "symbol": "MARALOVER",
+   "title": "Agreements",
+   "details": "Maral Overseas Limited has informed the Exchange about execution of Share Purchase Agreement and Energy Supply Agreement/Power Purchase Agreement",
+   "order_value_crore": null,
+   "current_price": 55.59,
+   "market_cap_crore": 230.74,
+   "order_percent_of_mcap": null,
+   "trailing_pe": 7.44,
+   "price_to_book": 1.84,
+   "fifty_two_week_high": 68.89,
+   "fifty_two_week_low": 34.11,
+   "time": "30-Nov-2026 17:55:49",
+   "link": "https://nsearchives.nseindia.in/corporate/MARALOVER_30112026175530_STXdisclosureSPAandPPA_sd.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 3 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-11-30T18:00:54+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-11-30T18:01:02+05:30"
+  },
+  {
    "id": "order-NSE:106874378",
    "source_id": "NSE:106874378",
    "category": "order_wins",
@@ -152,7 +181,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T17:30:58+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T17:31:13+05:30"
+   "telegram_notified_at": "2026-11-30T17:31:13+05:30",
+   "current_price": 128.45,
+   "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106874152",
@@ -179,7 +210,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T15:00:43+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T15:00:57+05:30"
+   "telegram_notified_at": "2026-11-30T15:00:57+05:30",
+   "current_price": 163.06,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106874118",
@@ -197,7 +230,7 @@
    "order_value_crore": 0.48,
    "market_cap_crore": 745.2,
    "order_percent_of_mcap": 0.06,
-   "trailing_pe": 20.91,
+   "trailing_pe": 21.08,
    "price_to_book": 0.98,
    "fifty_two_week_high": 110.5,
    "fifty_two_week_low": 60.1,
@@ -206,7 +239,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T14:15:41+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T14:15:51+05:30"
+   "telegram_notified_at": "2026-11-30T14:15:51+05:30",
+   "current_price": 77.38,
+   "pdf_text_status": "Extracted text from 3 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873927",
@@ -233,7 +268,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T11:15:39+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T11:15:48+05:30"
+   "telegram_notified_at": "2026-11-30T11:15:48+05:30",
+   "current_price": 418.3,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873881",
@@ -260,7 +297,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T11:10:36+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T11:10:46+05:30"
+   "telegram_notified_at": "2026-11-30T11:10:46+05:30",
+   "current_price": 12.89,
+   "pdf_text_status": "Extracted text from 3 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873484",
@@ -287,7 +326,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T11:10:41+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T11:10:47+05:30"
+   "telegram_notified_at": "2026-11-30T11:10:47+05:30",
+   "current_price": 754.7,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873446",
@@ -314,7 +355,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T11:10:41+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T11:10:47+05:30"
+   "telegram_notified_at": "2026-11-30T11:10:47+05:30",
+   "current_price": 1501.3,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873882",
@@ -341,7 +384,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T10:25:38+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T10:25:40+05:30"
+   "telegram_notified_at": "2026-11-30T10:25:40+05:30",
+   "current_price": 2370.8,
+   "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873876",
@@ -368,7 +413,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T10:00:48+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T10:00:50+05:30"
+   "telegram_notified_at": "2026-11-30T10:00:50+05:30",
+   "current_price": 458.55,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873861",
@@ -395,7 +442,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-30T09:50:38+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-30T09:50:40+05:30"
+   "telegram_notified_at": "2026-11-30T09:50:40+05:30",
+   "current_price": 391.7,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873643",
@@ -413,7 +462,7 @@
    "order_value_crore": null,
    "market_cap_crore": 1577.01,
    "order_percent_of_mcap": null,
-   "trailing_pe": 8.23,
+   "trailing_pe": 12.62,
    "price_to_book": 0.81,
    "fifty_two_week_high": 704.4,
    "fifty_two_week_low": 440.1,
@@ -422,7 +471,9 @@
    "pdf_text_extracted": true,
    "detected_at": "2026-11-29T20:35:35+05:30",
    "telegram_notified": true,
-   "telegram_notified_at": "2026-11-29T20:35:37+05:30"
+   "telegram_notified_at": "2026-11-29T20:35:37+05:30",
+   "current_price": 544.15,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873511",
@@ -440,7 +491,7 @@
    "order_value_crore": 145.75,
    "market_cap_crore": 7904.71,
    "order_percent_of_mcap": 1.84,
-   "trailing_pe": 23.35,
+   "trailing_pe": 23.32,
    "price_to_book": 3.34,
    "fifty_two_week_high": 391.0,
    "fifty_two_week_low": 220.06,
@@ -449,7 +500,9 @@
    "detected_at": "2026-11-28T20:45:34+05:30",
    "telegram_notified": true,
    "recovered_from_state": true,
-   "pdf_text_extracted": true
+   "pdf_text_extracted": true,
+   "current_price": 246.3,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106872042",
@@ -710,7 +763,9 @@
    "detected_at": "2026-11-28T12:50:39+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-28T12:50:41+05:30",
-   "pdf_text_extracted": true
+   "pdf_text_extracted": true,
+   "current_price": 523.65,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106873329",
@@ -737,7 +792,9 @@
    "detected_at": "2026-11-28T07:15:36+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-28T07:15:37+05:30",
-   "pdf_text_extracted": true
+   "pdf_text_extracted": true,
+   "current_price": 295.6,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
    "id": "order-NSE:106872635",
