@@ -1,0 +1,95 @@
+name: Market Activity Scanner
+
+on:
+workflow_dispatch:
+
+schedule:
+# NSE market opens at 09:15 IST (03:45 UTC)
+- cron: "45,50,55 3 * * 1-5"
+
+# Every 5 minutes during market hours
+- cron: "*/5 4-9 * * 1-5"
+
+# Final check at 15:30 IST (10:00 UTC)
+- cron: "0 10 * * 1-5"
+
+permissions:
+contents: write
+issues: write
+
+concurrency:
+group: market-activity-scanner
+cancel-in-progress: false
+
+jobs:
+scan:
+runs-on: ubuntu-latest
+timeout-minutes: 10
+
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+    with:
+      persist-credentials: true
+
+  - name: Set up Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+
+  - name: Install dependencies
+    run: |
+      python -m pip install --upgrade pip
+      pip install requests
+
+  - name: Run Market Activity Scanner
+    run: |
+      python market_activity_scanner.py
+
+  - name: Save new Market Activity data
+    run: |
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add -A
+      if ! git diff --cached --quiet; then
+        git commit -m "Update NSE Market Activity data"
+        git push
+      else
+        echo "No new Market Activity records."
+      fi
+
+  - name: Report scanner or commit failure
+    if: failure()
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FAILURE_WEBHOOK_URL: ${{ secrets.FAILURE_WEBHOOK_URL }}
+    run: |
+      set -euo pipefail
+
+      message="Market Activity Scanner failed in ${GITHUB_REPOSITORY} on workflow run ${GITHUB_RUN_ID}. Details: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+      if [ -n "${FAILURE_WEBHOOK_URL:-}" ]; then
+        python - "$FAILURE_WEBHOOK_URL" "$message" <<'PY'
+      import json
+      import sys
+      import urllib.request
+
+      url, message = sys.argv[1], sys.argv[2]
+      payload = json.dumps({"text": message}).encode()
+      request = urllib.request.Request(
+          url,
+          data=payload,
+          headers={"Content-Type": "application/json"},
+          method="POST",
+      )
+      with urllib.request.urlopen(request, timeout=10) as response:
+          if response.status >= 300:
+              raise RuntimeError(f"Webhook returned HTTP {response.status}")
+      PY
+      else
+        gh issue create \
+          --repo "${GITHUB_REPOSITORY}" \
+          --title "Market Activity Scanner failure: ${GITHUB_RUN_ID}" \
+          --body "${message}" \
+          --label "automation-failure" || true
+      fi
