@@ -58,17 +58,38 @@ jobs:
 
       - name: Save new Market Activity data
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add data/market-activity/
 
-          if ! git diff --cached --quiet; then
-            git commit -m "Update NSE Market Activity data"
-            git push
-          else
+          if git diff --cached --quiet; then
             echo "No new Market Activity records."
+            exit 0
           fi
+
+          git commit -m "Update NSE Market Activity data"
+
+          for attempt in 1 2 3; do
+            echo "Push attempt $attempt"
+
+            if git push origin HEAD:main; then
+              echo "Market Activity data saved successfully."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Remote main has newer commits. Fetching and rebasing..."
+
+              git fetch origin main
+              git rebase origin/main
+            fi
+          done
+
+          echo "Unable to push Market Activity data after 3 attempts."
+          exit 1
 
       - name: Report scanner or commit failure
         if: failure()
