@@ -305,7 +305,7 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     <h3>Approved members</h3><div id="approvedUsers"></div>
   </section>
 </div>
-<script type="application/json" id="seed">{"sample":false,"folders":[{"id":"emas","name":"EMAs","subfolders":[{"id":"ema21","name":"21 EMA"},{"id":"ema50","name":"50 EMA"},{"id":"ema200","name":"200 EMA"},{"id":"golden","name":"Golden Cross"},{"id":"death","name":"Death Cross"}]},{"id":"orders","name":"Orders","subfolders":[{"id":"very-big","name":"Very big orders"},{"id":"big","name":"Big orders"},{"id":"medium","name":"Medium orders"},{"id":"small","name":"Small orders"}]},{"id":"corporate-actions","name":"Corporate Actions","subfolders":[{"id":"buyback","name":"Buybacks"},{"id":"split","name":"Stock splits"},{"id":"bonus","name":"Bonus issues"},{"id":"dividend","name":"Dividends"},{"id":"rights","name":"Rights issues"},{"id":"merger","name":"Mergers"},{"id":"demerger","name":"Demergers"},{"id":"other","name":"Other corporate actions"}]},{"id":"results","name":"Results","subfolders":[{"id":"quarterly","name":"Quarterly results"},{"id":"profit-up","name":"Profit up"},{"id":"profit-down","name":"Profit down"}]},{"id":"volume","name":"Volume","subfolders":[{"id":"high","name":"High volume"}]},{"id":"news","name":"News","subfolders":[{"id":"company","name":"By company"}]}],"alerts":[]}</script>
+<script type="application/json" id="seed">{"sample":false,"folders":[{"id":"emas","name":"EMAs","subfolders":[{"id":"ema21","name":"21 EMA"},{"id":"ema50","name":"50 EMA"},{"id":"ema200","name":"200 EMA"},{"id":"golden","name":"Golden Cross"},{"id":"death","name":"Death Cross"}]},{"id":"orders","name":"Orders","subfolders":[{"id":"very-big","name":"Very big orders"},{"id":"big","name":"Big orders"},{"id":"medium","name":"Medium orders"},{"id":"small","name":"Small orders"}]},{"id":"corporate-actions","name":"Corporate Actions","subfolders":[{"id":"buyback","name":"Buybacks"},{"id":"split","name":"Stock splits"},{"id":"bonus","name":"Bonus issues"},{"id":"dividend","name":"Dividends"},{"id":"rights","name":"Rights issues"},{"id":"merger","name":"Mergers"},{"id":"demerger","name":"Demergers"},{"id":"other","name":"Other corporate actions"}]},{"id":"results","name":"Results","subfolders":[{"id":"quarterly","name":"Quarterly results"},{"id":"profit-up","name":"Profit up"},{"id":"profit-down","name":"Profit down"}]},{"id":"volume","name":"Volume","subfolders":[{"id":"high","name":"High volume"}]},{"id":"news","name":"News","subfolders":[{"id":"company","name":"By company"}]},{"id":"market-activity","name":"Market Activity","subfolders":[{"id":"bulk-deals","name":"Bulk Deals"},{"id":"block-deals","name":"Block Deals"}]}],"alerts":[]}</script>
 <script>
 (function () {
   'use strict';
@@ -369,6 +369,17 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     return { sample: !!(d && d.sample), folders: folders, alerts: alerts, fmap: fmap };
   }
 
+  function ensureMarketActivityFolder() {
+    if (!data.folders.some(function (f) { return f.id === 'market-activity'; })) {
+      var folder = { id: 'market-activity', name: 'Market Activity', subfolders: [
+        { id: 'bulk-deals', name: 'Bulk Deals' },
+        { id: 'block-deals', name: 'Block Deals' }
+      ] };
+      data.folders.push(folder);
+      data.fmap[folder.id] = folder;
+    }
+  }
+
   function resultFinancials(a) {
     var scopes = a && a.financials_by_scope || {};
     var primary = a && a.primary_scope || 'consolidated';
@@ -384,10 +395,13 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
   }
   function countFolder(fid) {
     if (fid === 'results') return resultsFeed.length;
+    if (fid === 'market-activity') return marketActivityFeed.length;
     return data.alerts.filter(function (a) { return a.folder === fid; }).length;
   }
+
   function countSub(fid, sid) {
     if (fid === 'results') return resultsFeed.filter(function (a) { return resultMatchesSubfolder(a, sid); }).length;
+    if (fid === 'market-activity') return marketActivityFeed.filter(function (a) { return a.subfolder === sid; }).length;
     return data.alerts.filter(function (a) { return a.folder === fid && a.subfolder === sid; }).length;
   }
   function watched() { return data.alerts.filter(function (a) { return isWatched(a.symbol); }); }
@@ -651,7 +665,7 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
         h('span', { class: 'name', text: a.company || a.symbol || 'Unknown company' }),
         h('span', { class: 'title', text: a.title || '' }),
         h('span', { class: 'meta' }, h('span', { class: 'tag f-' + safeId(a.folder || ''), text: tagText }), h('span', { class: 'sym', text: a.symbol || '' }), h('span', { class: 'time', text: timeText(a) }))),
-      h('span', { class: 'right' }, h('span', { class: 'price', text: fmtPrice(a.price != null ? a.price : a.current_price) }), h('span', { class: 'chg ' + chg.cls, text: chg.text })));
+      h('span', { class: 'right' }, h('span', { class: 'price', text: a.deal_type ? ('Deal ' + fmtPrice(a.deal_price)) : fmtPrice(a.price != null ? a.price : a.current_price) }), h('span', { class: 'chg ' + chg.cls, text: a.deal_type ? '' : chg.text })));
     var star = h('button', { type: 'button', class: 'star', 'data-key': 'st:' + id, 'aria-pressed': isWatched(a.symbol) ? 'true' : 'false', 'aria-label': (isWatched(a.symbol) ? 'Remove ' : 'Add ') + (a.symbol || 'stock') + (isWatched(a.symbol) ? ' from watchlist' : ' to watchlist'), onclick: function () { focusKey = 'st:' + id; toggleWatch(a.symbol); } });
     star.appendChild(icon('star'));
     return h('article', { class: 'alert' + (open ? ' open' : '') }, h('div', { class: 'alert-row' }, expand, star), open ? detailsEl(a, id) : null);
@@ -695,6 +709,119 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy alert example'; }, 1500); };
     var fallback = function () { try { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); } catch (e) {} };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback); else fallback();
+  }
+
+  // Market Activity is a separate feed. The collector stores append-only JSONL
+  // files so Bulk Deals and Block Deals remain independent of alerts.json.
+  var marketActivityFeed = [];
+  var marketActivityLoading = false;
+  var marketActivityLoaded = false;
+  var marketActivityError = '';
+  var marketActivityStatus = null;
+
+  function parseJsonLines(text) {
+    return String(text || '').split(/\r?\n/).filter(function (line) { return line.trim(); }).map(function (line) {
+      try { return JSON.parse(line); } catch (e) { return null; }
+    }).filter(function (row) { return row && typeof row === 'object'; });
+  }
+
+  function marketRecordToAlert(record) {
+    var kind = String(record.deal_type || '').toLowerCase();
+    var sub = kind === 'block' || kind === 'block_deals' ? 'block-deals' : 'bulk-deals';
+    var dateText = record.deal_date || record.first_seen_at || '';
+    var timeTextValue = record.first_seen_at || dateText;
+    if (dateText && /^\d{4}-\d{2}-\d{2}$/.test(dateText)) timeTextValue = dateText + 'T12:00:00+05:30';
+    var side = record.activity_label || record.side || 'SIDE NOT AVAILABLE';
+    var title = (sub === 'bulk-deals' ? 'Bulk deal' : 'Block deal') + ' · ' + side;
+    if (record.client) title += ' · ' + record.client;
+    var details = [
+      { label: 'Deal type', value: sub === 'bulk-deals' ? 'Bulk Deal' : 'Block Deal', source: 'NSE' },
+      { label: 'Deal date', value: record.deal_date, source: 'NSE' },
+      { label: 'Client', value: record.client, source: 'NSE' },
+      { label: 'Buy / Sell side', value: record.side || record.activity_label, source: 'NSE' },
+      { label: 'Quantity (shares)', value: record.quantity == null ? null : Number(record.quantity).toLocaleString('en-IN'), source: 'NSE' },
+      { label: 'Deal price', value: record.deal_price == null ? null : '₹' + Number(record.deal_price).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), source: 'NSE' },
+      { label: 'Deal value', value: record.deal_value == null ? null : '₹' + Number(record.deal_value).toLocaleString('en-IN', { maximumFractionDigits: 2 }), source: 'Calculated from NSE quantity × deal price' },
+      { label: 'Current market price', value: null, source: 'Not supplied by NSE deal record' },
+      { label: 'Price difference vs current price', value: null, source: 'Not calculated; current price unavailable' },
+      { label: 'Remarks', value: record.remarks, source: 'NSE' },
+      { label: 'First seen', value: record.first_seen_at, source: 'Share Sanket collector' },
+      { label: 'Last seen', value: record.last_seen_at, source: 'Share Sanket collector' }
+    ];
+    return {
+      id: record.id || [kind, record.deal_date, record.symbol, record.client, record.quantity, record.deal_price].join('-'),
+      time: timeTextValue,
+      folder: 'market-activity',
+      subfolder: sub,
+      deal_type: kind,
+      deal_price: record.deal_price == null ? null : Number(record.deal_price),
+      symbol: record.symbol || '',
+      company: record.company || record.symbol || 'Unknown company',
+      title: title,
+      details: details,
+      client: record.client || '',
+      side: record.side || '',
+      quantity: record.quantity,
+      remarks: record.remarks || ''
+    };
+  }
+
+  function loadMarketActivityFeed() {
+    if (marketActivityLoading || marketActivityLoaded) return;
+    marketActivityLoading = true;
+    marketActivityError = '';
+    // The collector workflow stores the append-only history in this repository.
+    // Read from raw GitHub so the app can be hosted separately from the collector.
+    var base = 'https://raw.githubusercontent.com/sharesanket/corporate-actions.yml/main/data/market-activity/';
+    var files = [
+      fetch(base + 'bulk-deals.jsonl', { cache: 'no-store' }).then(function (r) { if (r.status === 404) return ''; if (!r.ok) throw new Error('Bulk Deals history unavailable (HTTP ' + r.status + ')'); return r.text(); }),
+      fetch(base + 'block-deals.jsonl', { cache: 'no-store' }).then(function (r) { if (r.status === 404) return ''; if (!r.ok) throw new Error('Block Deals history unavailable (HTTP ' + r.status + ')'); return r.text(); }),
+      fetch(base + 'source-status.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) return null; return r.json(); }).catch(function () { return null; })
+    ];
+    Promise.all(files).then(function (values) {
+      var bulk = parseJsonLines(values[0]);
+      var block = parseJsonLines(values[1]);
+      marketActivityFeed = bulk.concat(block).map(marketRecordToAlert);
+      marketActivityFeed.sort(function (a, b) { return (Date.parse(b.time) || 0) - (Date.parse(a.time) || 0); });
+      marketActivityStatus = values[2];
+      marketActivityLoaded = true;
+      marketActivityLoading = false;
+      render();
+    }).catch(function (err) {
+      marketActivityError = err && err.message ? err.message : 'Could not load Market Activity data.';
+      marketActivityLoading = false;
+      marketActivityLoaded = true;
+      render();
+    });
+  }
+
+  function renderMarketActivity(c) {
+    loadMarketActivityFeed();
+    var lastUpdate = marketActivityStatus && (marketActivityStatus.last_live_check || marketActivityStatus.historical_checked_at);
+    if (lastUpdate) c.appendChild(h('p', { class: 'note', text: 'Collector last checked: ' + lastUpdate + ' · NSE deal price is shown; current market price is not included in the deal archive.' }));
+    else c.appendChild(h('p', { class: 'note', text: 'NSE Bulk Deals and Block Deals are stored separately. Current market price is not invented or inferred from deal price.' }));
+    if (marketActivityLoading) {
+      c.appendChild(h('div', { class: 'empty' }, h('strong', { text: 'Loading Market Activity…' }), 'Fetching the saved NSE deal history.'));
+      return;
+    }
+    if (marketActivityError) {
+      c.appendChild(h('div', { class: 'empty' }, h('strong', { text: 'Market Activity data unavailable' }), marketActivityError + '. Check that data/market-activity/bulk-deals.jsonl and block-deals.jsonl are published in the website repository.'));
+      return;
+    }
+    var items = marketActivityFeed.slice();
+    if (view.sub) items = items.filter(function (a) { return a.subfolder === view.sub; });
+    var q = query.trim().toLowerCase();
+    if (q) items = items.filter(function (a) { return [a.symbol, a.company, a.client, a.side, a.title, a.remarks].join(' ').toLowerCase().indexOf(q) > -1; });
+    if (!items.length) {
+      c.appendChild(h('div', { class: 'empty' }, h('strong', { text: 'No saved deals yet' }), 'The collector may not have received records yet, or the history files may still be empty. This is not proof that NSE had no deals.'));
+      return;
+    }
+    var lastDay = null, box = null;
+    items.forEach(function (a) {
+      var dk = dayKey(a);
+      if (dk !== lastDay) { c.appendChild(h('div', { class: 'day', text: dk })); box = h('div', { class: 'list' }); c.appendChild(box); lastDay = dk; }
+      box.appendChild(alertEl(a));
+    });
   }
 
   var resultsFeed = [];
@@ -782,6 +909,13 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
       if (resultQuery) list = list.filter(function (a) {
         return [a.symbol, a.company, a.period, a.rating, a.expectations_rating].join(' ').toLowerCase().indexOf(resultQuery) > -1;
       });
+    } else if (view.type === 'folder' && view.folder === 'market-activity') {
+      list = marketActivityFeed.slice();
+      if (view.sub) list = list.filter(function (a) { return a.subfolder === view.sub; });
+      var marketQuery = query.trim().toLowerCase();
+      if (marketQuery) list = list.filter(function (a) {
+        return [a.symbol, a.company, a.client, a.side, a.deal_type, a.remarks].join(' ').toLowerCase().indexOf(marketQuery) > -1;
+      });
     }
     document.getElementById('heading').textContent = '';
     var hd = document.getElementById('heading');
@@ -790,6 +924,7 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     document.querySelector('.search').hidden = view.type === 'format';
     if (view.type === 'format') { renderDoc(c); return; }
     if (view.type === 'folder' && view.folder === 'results') { renderResults(c); return; }
+    if (view.type === 'folder' && view.folder === 'market-activity') { renderMarketActivity(c); return; }
     if (data.sample) c.appendChild(h('p', { class: 'note', text: 'Sample data. Replace alerts.json with your own alerts. See "Data format" in the sidebar.' }));
     if (!list.length) {
       var msg = query.trim() ? 'No alerts match your search.' : view.type === 'watch' ? 'Tap the star on any alert to add its stock here.' : 'Add alerts to alerts.json with this folder id and they will appear here.';
@@ -829,6 +964,7 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     var feedUrl = window.location.protocol === 'file:' ? 'https://koturiharish-collab.github.io/corporate-actions.yml/alerts.json' : 'alerts.json';
     fetch(feedUrl, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('not found'); return r.json(); }).then(function (d) {
       data = prep(d);
+      ensureMarketActivityFolder();
       if (view.type === 'folder' && !data.fmap[view.folder]) view = { type: 'all', folder: null, sub: null };
       render();
     }).catch(function () {});
@@ -838,6 +974,12 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
   window.ssMemberStop = function () { window.ssMemberAuthorized = false; };
   // Keep the hosted app current on desktop and mobile without a manual reload.
   window.setInterval(refreshAlerts, 5000);
+  window.setInterval(function () {
+    if (window.ssMemberAuthorized && view.type === 'folder' && view.folder === 'market-activity' && !marketActivityLoading) {
+      marketActivityLoaded = false;
+      loadMarketActivityFeed();
+    }
+  }, 60000);
 })();
 </script>
 
