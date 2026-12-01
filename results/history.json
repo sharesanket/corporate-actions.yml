@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T04:36:03.638046+05:30",
+  "updated": "2026-12-02T04:41:08.218270+05:30",
   "results": [
     {
       "symbol": "SFCTECH",
@@ -98,7 +98,7 @@
       "pdf_extraction": {
         "status": "not_extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
-        "reason": "403 Client Error: Forbidden for url: https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf"
+        "reason": "No recognisable NSE standalone/consolidated results tables found"
       },
       "id": "SFCTECH|Q2 FY2026-27|2026-11-23|https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
       "category": "results",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:36:03.638025+05:30"
+      "processed_at": "2026-12-02T04:41:08.218106+05:30"
     },
     {
       "symbol": "SETCO",
@@ -184,8 +184,8 @@
           "revenue_growth_available": true
         }
       },
-      "data_status": "NSE board-meeting outcome detected; checking official PDF for financial-results tables",
-      "financial_units": "Not specified",
+      "data_status": "Official NSE PDF downloaded; figures extracted where table rows were reliably recognised. Existing verified values preserved.",
+      "financial_units": "INR crore (EPS in INR/share)",
       "pdf_extraction": {
         "status": "extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/SETCO_27112026160110_FINAL_SIGNED_OUTCOME_27112026.pdf",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmp0dc7yq1b.pdf",
+        "source_file": "tmpdjiipnmx.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831407+05:30"
+      "processed_at": "2026-12-02T04:41:08.218176+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831455+05:30"
+      "processed_at": "2026-12-02T04:41:08.218203+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831523+05:30"
+      "processed_at": "2026-12-02T04:41:08.218223+05:30"
     },
     {
       "symbol": "MKJEWELS",
@@ -414,7 +414,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831575+05:30"
+      "processed_at": "2026-12-02T04:41:08.218242+05:30"
     },
     {
       "symbol": "LEXUS",
@@ -472,7 +472,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831615+05:30"
+      "processed_at": "2026-12-02T04:41:08.218260+05:30"
     },
     {
       "symbol": "SFCTECH",
