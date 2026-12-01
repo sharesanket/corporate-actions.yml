@@ -34,12 +34,16 @@ import re
 import sys
 import tempfile
 import time
+import calendar
+import xml.etree.ElementTree as ET
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 import requests
 import yaml
+from bs4 import BeautifulSoup
 
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -83,6 +87,34 @@ NSE_SHAREHOLDING_API = (
 BSE_SHAREHOLDING_API = (
     "https://api.bseindia.com/BseIndiaAPI/api/Corp_Shareholding_ng/w"
 )
+
+BSE_SCRIP_LIST_API = (
+    "https://api.bseindia.com/BseIndiaAPI/api/ListofScripData/w"
+)
+
+BSE_SCRIP_LIST_NEW_API = (
+    "https://api.bseindia.com/BseIndiaAPI/api/ListofScripData_new/w"
+)
+
+BSE_FILING_BASE = "https://www.bseindia.com"
+
+BSE_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 11.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/155.0.0.0 Safari/537.36"
+)
+
+BSE_API_HEADERS = {
+    "User-Agent": BSE_USER_AGENT,
+    "Referer": "https://www.bseindia.com/",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+BSE_DISCOVERY_HEADERS = {
+    **BSE_API_HEADERS,
+    "Origin": "https://www.bseindia.com",
+}
 
 
 # ============================================================
@@ -424,23 +456,50 @@ def request_json(
     params=None,
     referer=None,
     timeout=30,
+    headers=None,
 ):
 
-    headers = {}
+    request_headers = dict(headers or {})
 
     if referer:
-        headers["Referer"] = referer
+        request_headers["Referer"] = referer
 
     response = SESSION.get(
         url,
         params=params,
-        headers=headers,
+        headers=request_headers or None,
         timeout=timeout,
     )
 
     response.raise_for_status()
 
     return response.json()
+
+
+def request_bytes(
+    url,
+    referer=None,
+    timeout=60,
+    headers=None,
+):
+
+    request_headers = dict(headers or {})
+
+    if referer:
+        request_headers["Referer"] = referer
+
+    response = SESSION.get(
+        url,
+        headers=request_headers or None,
+        timeout=timeout,
+    )
+
+    response.raise_for_status()
+
+    if not response.content:
+        raise ValueError("Exchange filing download was empty.")
+
+    return response.content
 
 
 # ============================================================
@@ -524,6 +583,138 @@ def discover_nse_companies():
     return companies
 
 
+def _rows_from_exchange_payload(payload):
+
+    if isinstance(payload, list):
+        return payload
+
+    if not isinstance(payload, dict):
+        return []
+
+    for key in ("Table", "table", "data", "Data", "scrips", "Scrips"):
+
+        value = payload.get(key)
+
+        if isinstance(value, list):
+            return value
+
+    return []
+
+
+def discover_bse_companies():
+
+    params = {
+        "Group": "",
+        "Scripcode": "",
+        "industry": "",
+        "segment": "Equity",
+        "status": "Active",
+        "scripName": "",
+    }
+
+    errors = []
+
+    for url in (
+        BSE_SCRIP_LIST_NEW_API,
+        BSE_SCRIP_LIST_API,
+    ):
+
+        try:
+
+            payload = request_json(
+                url,
+                params=params,
+                referer="https://www.bseindia.com/",
+                headers=BSE_DISCOVERY_HEADERS,
+                timeout=40,
+            )
+
+            rows = _rows_from_exchange_payload(payload)
+            companies = []
+
+            for row in rows:
+
+                if not isinstance(row, dict):
+                    continue
+
+                normalized = {
+                    normalize_key(key): value
+                    for key, value in row.items()
+                    if key
+                }
+
+                status = str(
+                    normalized.get("status") or "active"
+                ).strip().lower()
+
+                segment = str(
+                    normalized.get("segment") or "equity"
+                ).strip().lower()
+
+                if status not in {"active", "a"}:
+                    continue
+
+                if segment not in {"equity", "eq"}:
+                    continue
+
+                scrip_code = str(
+                    normalized.get("scripcd")
+                    or normalized.get("scripcode")
+                    or normalized.get("fldscripcode")
+                    or ""
+                ).strip()
+
+                if not scrip_code.isdigit():
+                    continue
+
+                symbol = str(
+                    normalized.get("scripid")
+                    or normalized.get("symbol")
+                    or ""
+                ).strip()
+
+                isin = str(
+                    normalized.get("isinnumber")
+                    or normalized.get("isin")
+                    or ""
+                ).strip()
+
+                name = str(
+                    normalized.get("issuername")
+                    or normalized.get("scripname")
+                    or normalized.get("companyname")
+                    or ""
+                ).strip()
+
+                companies.append({
+                    "exchange": "BSE",
+                    "symbol": symbol,
+                    "scrip_code": scrip_code,
+                    "isin": isin,
+                    "name": name,
+                })
+
+            if not companies:
+                raise RuntimeError(
+                    "BSE equity list contained no valid active equity scrips."
+                )
+
+            log.info(
+                "BSE active equity companies discovered: %s",
+                len(companies),
+            )
+
+            return companies
+
+        except Exception as exc:
+            errors.append(f"{url}: {exc}")
+
+    raise RuntimeError(
+        "BSE company discovery failed. "
+        + " | ".join(errors)
+    )
+
+
 # ============================================================
 # COMPANY UNIVERSE
 # ============================================================
@@ -603,38 +794,47 @@ def get_company_universe(config):
         for item in exchanges
     ]
 
-    # Discover NSE companies.
+    previous = load_json(
+        UNIVERSE_FILE,
+        {},
+    )
 
-    if "NSE" in exchanges:
+    previous_companies = (
+        previous.get("companies", [])
+        if isinstance(previous, dict)
+        else []
+    )
+
+    # Discover both exchange universes independently. A failure on one
+    # exchange must not discard configured or cached companies from the other.
+
+    for exchange, discover in (
+        ("NSE", discover_nse_companies),
+        ("BSE", discover_bse_companies),
+    ):
+
+        if exchange not in exchanges:
+            continue
 
         try:
 
-            discovered = discover_nse_companies()
-
-            for company in discovered:
+            for company in discover():
                 add_company(company)
 
         except Exception as exc:
 
             log.error(
-                "NSE company discovery failed: %s",
+                "%s company discovery failed: %s",
+                exchange,
                 exc,
             )
 
-            # Use previous saved universe if available.
+            for company in previous_companies:
 
-            previous = load_json(
-                UNIVERSE_FILE,
-                {},
-            )
-
-            if isinstance(previous, dict):
-
-                for company in previous.get(
-                    "companies",
-                    [],
+                if (
+                    isinstance(company, dict)
+                    and str(company.get("exchange", "")).upper() == exchange
                 ):
-
                     add_company(company)
 
     if not companies:
@@ -667,6 +867,8 @@ def get_company_universe(config):
 # ============================================================
 
 SHAREHOLDER_FIELDS = [
+    "NameOfTheShareholder",
+    "NameOfShareholder",
     "shareholderName",
     "nameOfShareholder",
     "shareholder",
@@ -677,6 +879,7 @@ SHAREHOLDER_FIELDS = [
 ]
 
 SHARE_FIELDS = [
+    "NumberOfShares",
     "noOfShares",
     "numberOfShares",
     "sharesHeld",
@@ -687,6 +890,8 @@ SHARE_FIELDS = [
 ]
 
 PERCENTAGE_FIELDS = [
+    "ShareholdingAsAPercentageOfTotalNumberOfShares",
+    "ShareholdingPercentage",
     "shareholdingPercentage",
     "holdingPercentage",
     "percentage",
@@ -748,6 +953,413 @@ def extract_records(payload):
     walk(payload)
 
     return records
+
+
+def _local_name(tag):
+
+    return str(tag).rsplit("}", 1)[-1].split(":")[-1]
+
+
+def _context_key(value):
+
+    value = str(value or "").strip()
+
+    if value.startswith("D_"):
+        value = value[2:]
+
+    return value
+
+
+def _is_pac_context(value):
+
+    return bool(
+        re.search(
+            r"(?:^|_)PAC(?:_|$)",
+            str(value or ""),
+            re.IGNORECASE,
+        )
+    )
+
+
+def _parse_date_value(value):
+
+    if value is None:
+        return None
+
+    text = str(value).strip()
+
+    if not text:
+        return None
+
+    text = re.sub(
+        r"[T ]\d{1,2}:\d{2}(?::\d{2})?.*$",
+        "",
+        text,
+    ).strip()
+
+    for pattern in (
+        "%Y-%m-%d",
+        "%d-%b-%Y",
+        "%d-%B-%Y",
+        "%d/%m/%Y",
+        "%d-%m-%Y",
+        "%d %b %Y",
+        "%d %B %Y",
+    ):
+
+        try:
+            return datetime.strptime(text, pattern).date()
+        except ValueError:
+            pass
+
+    for pattern in ("%B %Y", "%b %Y"):
+
+        try:
+            parsed = datetime.strptime(text, pattern).date()
+            last_day = calendar.monthrange(
+                parsed.year,
+                parsed.month,
+            )[1]
+            return date(
+                parsed.year,
+                parsed.month,
+                last_day,
+            )
+        except ValueError:
+            pass
+
+    return None
+
+
+def _period_text(value):
+
+    parsed = _parse_date_value(value)
+
+    if parsed is not None:
+        return parsed.isoformat()
+
+    return str(value or "").strip()
+
+
+def _taxonomy_date(taxonomy):
+
+    match = re.search(
+        r"(20\d{2}-\d{2}-\d{2})",
+        str(taxonomy or ""),
+    )
+
+    if not match:
+        return None
+
+    try:
+        return date.fromisoformat(match.group(1))
+    except ValueError:
+        return None
+
+
+def _percentage_scale(category_facts, taxonomy):
+
+    promoter = category_facts.get("promoter")
+    public = category_facts.get("public")
+
+    values = [
+        value
+        for value in (promoter, public)
+        if value is not None
+    ]
+
+    if values:
+        total = sum(values)
+    else:
+        total = None
+
+    if total is not None and total > 1000:
+        return 0.01
+
+    if total is not None and 0 < total < 2:
+        return 100.0
+
+    if total is None:
+        version = _taxonomy_date(taxonomy)
+
+        if version is not None and version >= date(2025, 10, 31):
+            return 100.0
+
+    return 1.0
+
+
+def extract_xbrl_records(document, exchange):
+
+    exchange = str(exchange or "").upper()
+    fact_names = {
+        normalize_key(name)
+        for name in (
+            ["NameOfTheShareholder", "NameOfShareholder"]
+            + SHARE_FIELDS
+            + PERCENTAGE_FIELDS
+        )
+    }
+
+    contexts = {}
+    facts = []
+    taxonomy = ""
+
+    if exchange == "NSE":
+
+        try:
+            root = ET.fromstring(document)
+        except ET.ParseError as exc:
+            raise ValueError(
+                f"NSE detail was not valid XBRL/XML: {exc}"
+            ) from exc
+
+        text = (
+            document.decode("utf-8", errors="replace")
+            if isinstance(document, bytes)
+            else str(document)
+        )
+        taxonomy_match = re.search(
+            r"xmlns:in-bse-shp\s*=\s*[\"']([^\"']+)",
+            text,
+            re.IGNORECASE,
+        )
+
+        if taxonomy_match:
+            taxonomy = taxonomy_match.group(1)
+
+        for node in root.iter():
+
+            local = _local_name(node.tag)
+
+            if local == "context":
+
+                context_id = node.attrib.get("id")
+
+                if context_id:
+                    contexts[_context_key(context_id)] = [
+                        _local_name(member.text or "")
+                        for member in node.iter()
+                        if _local_name(member.tag) == "explicitMember"
+                    ]
+
+                continue
+
+            if normalize_key(local) not in fact_names:
+                continue
+
+            context_ref = (
+                node.attrib.get("contextRef")
+                or node.attrib.get("contextref")
+            )
+
+            if not context_ref:
+                continue
+
+            value = "".join(node.itertext()).strip()
+
+            if value:
+                facts.append({
+                    "concept": local,
+                    "context": _context_key(context_ref),
+                    "raw_context": context_ref,
+                    "value": value,
+                })
+
+    elif exchange == "BSE":
+
+        soup = BeautifulSoup(
+            document,
+            "html.parser",
+        )
+
+        root = soup.find("html")
+
+        if root is not None:
+            taxonomy = root.get("xmlns:in-bse-shp", "")
+
+        for context in soup.find_all(
+            lambda tag: tag.name
+            and tag.name.lower().endswith(":context")
+        ):
+
+            context_id = context.get("id")
+
+            if not context_id:
+                continue
+
+            contexts[_context_key(context_id)] = [
+                _local_name(member.get_text(strip=True))
+                for member in context.find_all(
+                    lambda tag: tag.name
+                    and tag.name.lower().endswith(":explicitmember")
+                )
+            ]
+
+        for node in soup.find_all(
+            lambda tag: tag.has_attr("name")
+            and str(tag.get("name", "")).lower().startswith("in-bse-shp:")
+        ):
+
+            concept = str(node.get("name", "")).split(":")[-1]
+
+            if normalize_key(concept) not in fact_names:
+                continue
+
+            context_ref = (
+                node.get("contextref")
+                or node.get("contextRef")
+            )
+
+            if not context_ref:
+                continue
+
+            value = node.get_text(
+                separator="",
+                strip=True,
+            )
+
+            if value:
+                facts.append({
+                    "concept": concept,
+                    "context": _context_key(context_ref),
+                    "raw_context": context_ref,
+                    "value": value,
+                })
+
+    else:
+        raise ValueError(f"Unsupported XBRL exchange: {exchange}")
+
+    percent_concepts = {
+        normalize_key(name)
+        for name in PERCENTAGE_FIELDS
+    }
+
+    category_facts = {}
+
+    for fact in facts:
+
+        if normalize_key(fact["concept"]) not in percent_concepts:
+            continue
+
+        try:
+            value = float(
+                str(fact["value"])
+                .replace(",", "")
+                .replace("%", "")
+            )
+        except ValueError:
+            continue
+
+        members = contexts.get(fact["context"], [])
+
+        if len(members) > 2:
+            continue
+
+        for member in members:
+
+            member_key = normalize_key(member)
+
+            if (
+                "shareholdingofpromoterandpromotergroupmember"
+                in member_key
+                or member_key == "promoterandpromotergroupmember"
+            ):
+                category_facts.setdefault("promoter", value)
+
+            elif (
+                member_key in {
+                    "publicshareholdingmember",
+                    "publicshareholdermember",
+                    "publicshareholdersmember",
+                }
+                or member_key.startswith("publicshareholding")
+            ):
+                category_facts.setdefault("public", value)
+
+    scale = _percentage_scale(
+        category_facts,
+        taxonomy,
+    )
+
+    facts_by_context = {}
+
+    for fact in facts:
+        facts_by_context.setdefault(
+            fact["context"],
+            {},
+        ).setdefault(
+            normalize_key(fact["concept"]),
+            fact["value"],
+        )
+
+    rows = []
+    name_concepts = {
+        normalize_key("NameOfTheShareholder"),
+        normalize_key("NameOfShareholder"),
+    }
+
+    for fact in facts:
+
+        if normalize_key(fact["concept"]) not in name_concepts:
+            continue
+
+        # The exchange repeats NameOfTheShareholder in its persons-acting-in-
+        # concert table. Those names and share counts are not direct holdings.
+        if _is_pac_context(fact.get("raw_context")):
+            continue
+
+        context_facts = facts_by_context.get(
+            fact["context"],
+            {},
+        )
+
+        shareholder = str(fact["value"]).strip()
+
+        shares = None
+
+        for field in SHARE_FIELDS:
+            shares = parse_number(
+                context_facts.get(normalize_key(field))
+            )
+
+            if shares is not None:
+                break
+
+        percentage = None
+
+        for field in PERCENTAGE_FIELDS:
+
+            raw_percentage = parse_number(
+                context_facts.get(normalize_key(field))
+            )
+
+            if raw_percentage is not None:
+                percentage = raw_percentage * scale
+                break
+
+        if not shareholder or shares is None:
+            continue
+
+        rows.append({
+            "shareholderName": shareholder,
+            "noOfShares": shares,
+            "percentage": percentage,
+        })
+
+    if not any(
+        normalize_key(fact["concept"]) in name_concepts
+        for fact in facts
+    ):
+        raise ValueError(
+            f"{exchange} XBRL had no recognized named-shareholder facts."
+        )
+
+    if not rows:
+        raise ValueError(
+            f"{exchange} XBRL named-shareholder facts had no share counts."
+        )
+
+    return rows
 
 
 # ============================================================
@@ -833,6 +1445,178 @@ def extract_holding(
 # NSE SCANNER
 # ============================================================
 
+NSE_SHAREHOLDING_PAGE = (
+    "https://www.nseindia.com/companies-listing/"
+    "corporate-filings-shareholding-pattern"
+)
+
+
+def _filing_period(entry, exchange):
+
+    if exchange == "NSE":
+        value = entry.get("date")
+    else:
+        value = (
+            entry.get("EndDate")
+            or entry.get("DisplayDT")
+            or entry.get("sQtrName")
+        )
+
+    return _period_text(value)
+
+
+def _timestamp_rank(value):
+
+    text = str(value or "").strip()
+
+    if not text:
+        return datetime.min
+
+    for pattern in (
+        "%Y-%m-%dT%H:%M:%S",
+        "%d-%b-%Y %H:%M:%S",
+        "%d-%b-%Y %I:%M%p",
+        "%d-%b-%Y %I:%M %p",
+    ):
+
+        try:
+            return datetime.strptime(text, pattern)
+        except ValueError:
+            pass
+
+    parsed = _parse_date_value(text)
+
+    if parsed is not None:
+        return datetime.combine(parsed, datetime.min.time())
+
+    return datetime.min
+
+
+def _filing_sort_key(entry, exchange):
+
+    period = _parse_date_value(
+        _filing_period(entry, exchange)
+    ) or date.min
+
+    broadcast = (
+        entry.get("broadcastDate")
+        or entry.get("D")
+        or entry.get("broadcastTime")
+    )
+
+    return (
+        period,
+        _timestamp_rank(broadcast),
+        str(entry.get("recordId") or entry.get("nqtrid") or ""),
+    )
+
+
+def _resolve_filing_url(value, exchange):
+
+    value = str(value or "").strip()
+
+    if not value:
+        raise ValueError("Exchange filing index did not include a detail URL.")
+
+    if exchange == "NSE":
+
+        url = urljoin(
+            "https://nsearchives.nseindia.in/",
+            value,
+        )
+        host = urlparse(url).hostname or ""
+
+        if (
+            urlparse(url).scheme != "https"
+            or not (
+                host.endswith("nseindia.in")
+                or host.endswith("nseindia.com")
+            )
+        ):
+            raise ValueError("NSE filing URL did not use an NSE host.")
+
+        return url
+
+    url = urljoin(
+        BSE_FILING_BASE,
+        value,
+    )
+    host = urlparse(url).hostname or ""
+
+    if (
+        urlparse(url).scheme != "https"
+        or not host.endswith("bseindia.com")
+    ):
+        raise ValueError("BSE filing URL did not use a BSE host.")
+
+    return url
+
+
+def _latest_nse_filing(payload):
+
+    if not isinstance(payload, list):
+        raise ValueError(
+            "NSE shareholding index response was not a filing list."
+        )
+
+    filings = [
+        entry
+        for entry in payload
+        if isinstance(entry, dict) and entry.get("xbrl")
+    ]
+
+    if not filings:
+        return None, len(payload)
+
+    return max(
+        filings,
+        key=lambda entry: _filing_sort_key(entry, "NSE"),
+    ), len(payload)
+
+
+def _latest_bse_filing(payload):
+
+    rows = _rows_from_exchange_payload(payload)
+
+    has_filing_list = isinstance(payload, list) or (
+        isinstance(payload, dict)
+        and any(
+            isinstance(payload.get(key), list)
+            for key in ("Table", "table", "data", "Data")
+        )
+    )
+
+    if not rows and isinstance(payload, dict) and not has_filing_list:
+        raise ValueError(
+            "BSE shareholding index response had no Table filing list."
+        )
+
+    filings = []
+
+    for entry in rows:
+
+        if not isinstance(entry, dict):
+            continue
+
+        is_xbrl = str(
+            entry.get("IsXBRL", "")
+        ).strip().lower() in {"1", "true", "yes"}
+
+        if (
+            is_xbrl
+            and entry.get("XBRLAttachment")
+        ):
+            filings.append(entry)
+
+    if not filings:
+        return None, len(rows)
+
+    return max(
+        filings,
+        key=lambda entry: _filing_sort_key(entry, "BSE"),
+    ), len(rows)
+
+
 def scan_nse_company(
     company,
     config,
@@ -873,20 +1657,54 @@ def scan_nse_company(
                 "index": "equities",
                 "symbol": symbol,
             },
-            referer=NSE_HOME,
+            referer=NSE_SHAREHOLDING_PAGE,
         )
 
-        raw_records = extract_records(payload)
+        filing, index_records = _latest_nse_filing(payload)
+
+        if filing is None:
+            return [], {
+                "status": "no_xbrl_filing",
+                "symbol": symbol,
+                "index_records": index_records,
+            }
+
+        source_url = _resolve_filing_url(
+            filing.get("xbrl"),
+            "NSE",
+        )
+
+        document = request_bytes(
+            source_url,
+            referer=NSE_SHAREHOLDING_PAGE,
+            timeout=60,
+        )
+
+        raw_records = extract_xbrl_records(
+            document,
+            "NSE",
+        )
+
+        quarter = _filing_period(filing, "NSE")
+        filing_date = (
+            filing.get("broadcastDate")
+            or filing.get("broadcastDateTime")
+        )
 
         holdings = []
 
         for raw in raw_records:
 
+            raw.update({
+                "quarter": quarter,
+                "filingDate": filing_date,
+            })
+
             record = extract_holding(
                 raw,
                 company,
                 investor_lookup,
-                url,
+                source_url,
             )
 
             if record:
@@ -895,8 +1713,12 @@ def scan_nse_company(
         return holdings, {
             "status": "success",
             "symbol": symbol,
+            "index_records": index_records,
+            "filing_period": quarter,
+            "filing_date": filing_date,
             "records_received": len(raw_records),
             "ace_records": len(holdings),
+            "detail_bytes": len(document),
         }
 
     except Exception as exc:
@@ -956,22 +1778,60 @@ def scan_bse_company(
             url,
             params={
                 "scripcode": scrip_code,
-                "flag": "1",
+                "flag": "0",
+                "indtype": "",
             },
             referer="https://www.bseindia.com/",
+            headers=BSE_API_HEADERS,
+            timeout=40,
         )
 
-        raw_records = extract_records(payload)
+        filing, index_records = _latest_bse_filing(payload)
+
+        if filing is None:
+            return [], {
+                "status": "no_xbrl_filing",
+                "scrip_code": scrip_code,
+                "index_records": index_records,
+            }
+
+        source_url = _resolve_filing_url(
+            filing.get("XBRLAttachment"),
+            "BSE",
+        )
+
+        document = request_bytes(
+            source_url,
+            referer="https://www.bseindia.com/",
+            headers=BSE_API_HEADERS,
+            timeout=60,
+        )
+
+        raw_records = extract_xbrl_records(
+            document,
+            "BSE",
+        )
+
+        quarter = _filing_period(filing, "BSE")
+        filing_date = (
+            filing.get("D")
+            or filing.get("broadcastTime")
+        )
 
         holdings = []
 
         for raw in raw_records:
 
+            raw.update({
+                "quarter": quarter,
+                "filingDate": filing_date,
+            })
+
             record = extract_holding(
                 raw,
                 company,
                 investor_lookup,
-                url,
+                source_url,
             )
 
             if record:
@@ -980,8 +1840,12 @@ def scan_bse_company(
         return holdings, {
             "status": "success",
             "scrip_code": scrip_code,
+            "index_records": index_records,
+            "filing_period": quarter,
+            "filing_date": filing_date,
             "records_received": len(raw_records),
             "ace_records": len(holdings),
+            "detail_bytes": len(document),
         }
 
     except Exception as exc:
@@ -1050,49 +1914,21 @@ def merge_holdings(old_records, new_records):
 
 def period_rank(record):
 
-    value = str(
-        record.get("filing_date")
-        or record.get("quarter")
-        or ""
-    )
+    for value in (
+        record.get("quarter"),
+        record.get("filing_date"),
+    ):
 
-    numbers = re.findall(
-        r"\d+",
-        value,
-    )
+        parsed = _parse_date_value(value)
 
-    if len(numbers) >= 3:
+        if parsed is not None:
+            return (
+                parsed.year * 10000
+                + parsed.month * 100
+                + parsed.day
+            )
 
-        try:
-
-            year = int(numbers[0])
-            month = int(numbers[1])
-            day = int(numbers[2])
-
-            if year < 100:
-                year += 2000
-
-            return year * 10000 + month * 100 + day
-
-        except ValueError:
-            pass
-
-    if len(numbers) >= 2:
-
-        try:
-
-            year = int(numbers[0])
-            month = int(numbers[1])
-
-            if year < 100:
-                year += 2000
-
-            return year * 100 + month
-
-        except ValueError:
-            pass
-
-    return value
+    return 0
 
 
 # ============================================================
@@ -1201,6 +2037,14 @@ def detect_events(
         previous = latest.get(
             company_investor_key(current)
         )
+
+        if (
+            previous is not None
+            and period_rank(current) < period_rank(previous)
+        ):
+            # A delayed older filing must not be compared with, or replace,
+            # the latest known quarter for the same company and investor.
+            continue
 
         current_shares = current.get("shares")
 
@@ -1333,7 +2177,25 @@ def detect_events(
                 event["event_id"]
             )
 
-    return events
+        else:
+
+            for index, existing in enumerate(events):
+
+                if (
+                    isinstance(existing, dict)
+                    and existing.get("event_id") == event["event_id"]
+                ):
+                    events[index] = event
+                    break
+
+    return sorted(
+        events,
+        key=lambda event: (
+            period_rank(event),
+            str(event.get("detected_at") or ""),
+        ),
+        reverse=True,
+    )
 
 
 # ============================================================
@@ -1342,12 +2204,15 @@ def detect_events(
 
 def build_multiple_investor_report(records):
 
-    grouped = {}
+    company_latest = {}
 
     for record in records:
 
+        if not isinstance(record, dict):
+            continue
+
         company_key = (
-            record.get("isin")
+            str(record.get("isin") or "").upper()
             or record.get("symbol")
             or record.get("scrip_code")
         )
@@ -1355,35 +2220,67 @@ def build_multiple_investor_report(records):
         if not company_key:
             continue
 
-        if company_key not in grouped:
+        rank = period_rank(record)
+        existing_rank = company_latest.get(company_key, {}).get("rank", -1)
 
-            grouped[company_key] = {
+        if rank > existing_rank:
+            company_latest[company_key] = {
+                "rank": rank,
+                "quarter": record.get("quarter"),
+                "company": record.get("company"),
                 "isin": record.get("isin"),
                 "symbol": record.get("symbol"),
-                "company": record.get("company"),
+                "scrip_code": record.get("scrip_code"),
                 "investors": {},
+                "source_urls": set(),
             }
 
+    for record in records:
+
+        if not isinstance(record, dict):
+            continue
+
+        company_key = (
+            str(record.get("isin") or "").upper()
+            or record.get("symbol")
+            or record.get("scrip_code")
+        )
+
+        latest = company_latest.get(company_key)
         investor_id = record.get("investor_id")
 
-        if investor_id:
+        if (
+            latest is None
+            or period_rank(record) != latest["rank"]
+            or not investor_id
+        ):
+            continue
 
-            grouped[company_key]["investors"][investor_id] = {
-                "investor": record.get("shareholder"),
-                "shares": record.get("shares"),
-                "percentage": record.get("percentage"),
-                "quarter": record.get("quarter"),
-            }
+        latest["investors"][investor_id] = {
+            "investor_id": investor_id,
+            "investor": record.get("shareholder"),
+            "shares": record.get("shares"),
+            "percentage": record.get("percentage"),
+            "quarter": record.get("quarter"),
+            "exchange": record.get("exchange"),
+            "source_url": record.get("source_url"),
+        }
+
+        if record.get("source_url"):
+            latest["source_urls"].add(record["source_url"])
 
     results = []
 
-    for company in grouped.values():
+    for company in company_latest.values():
 
         investors = company["investors"]
 
         if len(investors) >= 2:
 
             company["investor_count"] = len(investors)
+            company["source_urls"] = sorted(
+                company["source_urls"]
+            )
 
             company["investors"] = list(
                 investors.values()
@@ -1391,7 +2288,77 @@ def build_multiple_investor_report(records):
 
             results.append(company)
 
-    return results
+    return sorted(
+        results,
+        key=lambda company: (
+            period_rank({"quarter": company.get("quarter")}),
+            str(company.get("company") or ""),
+        ),
+        reverse=True,
+    )
+
+
+def refresh_multiple_investor_events(events, multiple_companies):
+
+    retained = [
+        event
+        for event in events
+        if not (
+            isinstance(event, dict)
+            and event.get("event_type") == "multiple_ace_investors"
+        )
+    ]
+
+    for company in multiple_companies:
+
+        investor_rows = company.get("investors", [])
+
+        if len(investor_rows) < 2:
+            continue
+
+        company_key = (
+            company.get("isin")
+            or company.get("symbol")
+            or company.get("scrip_code")
+            or ""
+        )
+
+        retained.append({
+            "event_id": "|".join([
+                "multiple_ace_investors",
+                str(company_key),
+                str(company.get("quarter") or ""),
+            ]),
+            "event_type": "multiple_ace_investors",
+            "exchange": "NSE/BSE",
+            "symbol": company.get("symbol"),
+            "company": company.get("company"),
+            "isin": company.get("isin"),
+            "quarter": company.get("quarter"),
+            "investor_count": len(investor_rows),
+            "investors": [
+                investor.get("investor")
+                for investor in investor_rows
+            ],
+            "investor_holdings": investor_rows,
+            "description": (
+                "Multiple configured ACE investors are named "
+                "in the same reporting quarter."
+            ),
+            "source_urls": company.get("source_urls", []),
+            "detected_at": datetime.now(
+                timezone.utc
+            ).isoformat(),
+        })
+
+    return sorted(
+        retained,
+        key=lambda event: (
+            period_rank(event),
+            str(event.get("detected_at") or ""),
+        ),
+        reverse=True,
+    )
 
 
 # ============================================================
@@ -1517,12 +2484,14 @@ def main():
                 "scanned": 0,
                 "success": 0,
                 "errors": 0,
+                "no_filings": 0,
                 "ace_records": 0,
             },
             "BSE": {
                 "scanned": 0,
                 "success": 0,
                 "errors": 0,
+                "no_filings": 0,
                 "ace_records": 0,
             },
         },
@@ -1587,6 +2556,10 @@ def main():
 
             counters["errors"] += 1
 
+        elif result.get("status") == "no_xbrl_filing":
+
+            counters["no_filings"] += 1
+
         counters["ace_records"] += len(records)
 
         status["company_results"].append({
@@ -1623,10 +2596,17 @@ def main():
         merged_holdings
     )
 
+    events = refresh_multiple_investor_events(
+        events,
+        multiple,
+    )
+
     finished = datetime.now(timezone.utc)
 
     status.update({
         "finished_at": finished.isoformat(),
+        "last_checked": finished.isoformat(),
+        "updated_at": finished.isoformat(),
         "duration_seconds": round(
             (finished - started).total_seconds(),
             2,
@@ -1709,7 +2689,16 @@ def main():
         for item in status["sources"].values()
     )
 
-    if total_scanned > 0 and total_success == 0:
+    total_no_filings = sum(
+        item["no_filings"]
+        for item in status["sources"].values()
+    )
+
+    if (
+        total_scanned > 0
+        and total_success == 0
+        and total_no_filings == 0
+    ):
 
         raise RuntimeError(
             "All exchange API requests failed. "
