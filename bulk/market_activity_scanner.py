@@ -53,7 +53,7 @@ ALIASES = {
     "client": ("clientname", "client", "clientname1", "client_name"),
     "side": ("buysell", "buyorsell", "buy_sell", "transactiontype", "dealtype", "type"),
     "quantity": ("quantity", "qty", "tradedquantity", "noofshares", "shares"),
-    "deal_price": ("tradeprice", "dealprice", "price", "weightedaverageprice", "wap"),
+    "deal_price": ("watp", "weightedaveragetradedprice", "tradeprice", "dealprice", "price", "weightedaverageprice", "wap"),
     "deal_date": ("date", "tradedate", "dealdate", "businessdate"),
     "remarks": ("remarks", "remark", "description"),
     "exchange": ("exchange",),
@@ -420,3 +420,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
