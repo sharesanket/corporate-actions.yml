@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T22:35:54.719905+05:30",
+  "updated": "2026-12-01T22:41:07.599678+05:30",
   "alerts": [
     {
       "symbol": "SFCTECH",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716809+05:30"
+      "processed_at": "2026-12-01T22:41:07.590886+05:30"
     },
     {
       "symbol": "SETCO",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmp3qr3nnjv.pdf",
+        "source_file": "tmpadt3z52i.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716882+05:30"
+      "processed_at": "2026-12-01T22:41:07.590982+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716909+05:30"
+      "processed_at": "2026-12-01T22:41:07.591022+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716932+05:30"
+      "processed_at": "2026-12-01T22:41:07.591055+05:30"
     },
     {
       "symbol": "MKJEWELS",
@@ -414,7 +414,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716952+05:30"
+      "processed_at": "2026-12-01T22:41:07.591084+05:30"
     },
     {
       "symbol": "LEXUS",
@@ -472,7 +472,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-01T22:35:54.716970+05:30"
+      "processed_at": "2026-12-01T22:41:07.591111+05:30"
     },
     {
       "symbol": "SFCTECH",
