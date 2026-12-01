@@ -80,11 +80,33 @@ jobs:
               exit 0
             fi
 
-            if [ "$attempt" -lt 3 ]; then
-              echo "Remote main has newer commits. Fetching and rebasing..."
+            echo "Remote main has newer commits. Fetching..."
 
-              git fetch origin main
-              git rebase origin/main
+            git fetch origin main
+
+            if git rebase origin/main; then
+              echo "Rebase completed successfully."
+              continue
+            fi
+
+            echo "Checking for known source-status conflict..."
+
+            unmerged_files="$(git diff --name-only --diff-filter=U)"
+
+            if [ "$unmerged_files" = "data/market-activity/source-status.json" ]; then
+              echo "Keeping GitHub's latest source-status.json."
+
+              git checkout --ours -- data/market-activity/source-status.json
+              git add data/market-activity/source-status.json
+
+              GIT_EDITOR=true git rebase --continue
+
+              echo "Status conflict resolved."
+            else
+              echo "Unexpected merge conflict:"
+              echo "$unmerged_files"
+              git rebase --abort || true
+              exit 1
             fi
           done
 
