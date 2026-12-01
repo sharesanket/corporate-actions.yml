@@ -2,22 +2,16 @@
 """
 Share Sanket - ACE Investor Intelligence Scanner
 
-Sources:
-  - NSE corporate shareholding master
-  - NSE corporate announcements (discovery/fallback)
-  - BSE quarterly shareholding filings and XBRL attachments
+Data sources: NSE and BSE only.
 
 Tracks:
-  - First appearance in available public disclosures
-  - Increased shareholding
-  - Decreased shareholding
-  - Confirmed exits only when supported by explicit zero/exit evidence
-  - Multi-ACE investor ownership
-  - Small-cap classification when official market-cap data is available
+- First appearance in available public disclosures
+- Increased and decreased holdings
+- Explicitly confirmed exits
+- Multiple ACE investors in the same company
+- Small-cap classification where verified data exists
 
-Important:
-  Public quarterly shareholding data is not live trading data.
-  A missing investor may have fallen below the disclosure threshold.
+Public quarterly disclosures do not reveal actual live trades.
 """
 
 from __future__ import annotations
@@ -34,7 +28,7 @@ import tempfile
 import time
 
 from collections import defaultdict
-from datetime import date, datetime, time as dt_time, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -48,14 +42,19 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-# ---------------------------------------------------------
-# PATHS AND SETTINGS
-# ---------------------------------------------------------
+# =========================================================
+# PATHS
+# =========================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-ACE_DIR = Path(__file__).resolve().parent
 
-CONFIG_FILE = ACE_DIR / "ace_investors.yml"
+# YAML remains in the location already used in your repository.
+CONFIG_FILE = (
+    BASE_DIR
+    / ".github"
+    / "workflows"
+    / "ace_investors.yml"
+)
 
 DATA_DIR = BASE_DIR / "data" / "ace-investors"
 
@@ -69,7 +68,13 @@ IST = ZoneInfo("Asia/Kolkata")
 
 LOG = logging.getLogger("ace_investor_scanner")
 
+
+# =========================================================
+# EXCHANGE URLS
+# =========================================================
+
 NSE_HOME = "https://www.nseindia.com/"
+
 NSE_SHAREHOLDING_URL = (
     "https://www.nseindia.com/api/"
     "corporate-share-holdings-master"
@@ -89,56 +94,53 @@ BSE_SHAREHOLDING_URL = (
 BSE_FILE_BASE = "https://www.bseindia.com/"
 
 
-# ---------------------------------------------------------
+# =========================================================
 # GENERAL HELPERS
-# ---------------------------------------------------------
+# =========================================================
 
-def now_ist() -> datetime:
+def now_ist():
     return datetime.now(IST)
 
 
-def iso_now() -> str:
+def iso_now():
     return now_ist().isoformat(timespec="seconds")
 
 
-def clean_text(value: Any) -> str:
+def clean_text(value):
     if value is None:
         return ""
 
-    text = str(value)
-    text = text.replace("\xa0", " ")
-    text = re.sub(r"\s+", " ", text)
-
-    return text.strip()
-
-
-def normalise_key(value: Any) -> str:
-    return re.sub(r"[^a-z0-9]", "", clean_text(value).lower())
-
-
-def normalise_name(value: Any) -> str:
-    value = clean_text(value).upper()
-
-    value = value.replace("&", " AND ")
-
-    value = re.sub(
-        r"\b(MR|MRS|MS|SHRI|SMT|DR)\b",
-        " ",
-        value,
-    )
-
-    value = re.sub(
-        r"[^A-Z0-9 ]",
-        " ",
-        value,
-    )
-
+    value = str(value).replace("\xa0", " ")
     value = re.sub(r"\s+", " ", value)
 
     return value.strip()
 
 
-def to_number(value: Any) -> float | None:
+def normalise_key(value):
+    return re.sub(
+        r"[^a-z0-9]",
+        "",
+        clean_text(value).lower()
+    )
+
+
+def normalise_name(value):
+    value = clean_text(value).upper()
+    value = value.replace("&", " AND ")
+
+    value = re.sub(
+        r"\b(MR|MRS|MS|SHRI|SMT|DR)\b",
+        " ",
+        value
+    )
+
+    value = re.sub(r"[^A-Z0-9 ]", " ", value)
+    value = re.sub(r"\s+", " ", value)
+
+    return value.strip()
+
+
+def to_number(value):
     if value is None:
         return None
 
@@ -146,7 +148,6 @@ def to_number(value: Any) -> float | None:
         return float(value)
 
     value = clean_text(value)
-
     value = value.replace(",", "")
     value = value.replace("%", "")
     value = value.replace("₹", "")
@@ -162,11 +163,7 @@ def to_number(value: Any) -> float | None:
         return None
 
 
-def safe_float(value: Any) -> float | None:
-    return to_number(value)
-
-
-def stable_hash(*parts: Any) -> str:
+def stable_hash(*parts):
     value = "|".join(
         "" if part is None else str(part)
         for part in parts
@@ -177,7 +174,7 @@ def stable_hash(*parts: Any) -> str:
     ).hexdigest()
 
 
-def read_json(path: Path, default: Any) -> Any:
+def read_json(path, default):
     try:
         if path.exists():
             with path.open("r", encoding="utf-8") as file:
@@ -188,22 +185,27 @@ def read_json(path: Path, default: Any) -> Any:
     return default
 
 
-def write_json(path: Path, data: Any) -> None:
+def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
 
     fd, temporary_name = tempfile.mkstemp(
         prefix=path.stem,
         suffix=".tmp",
-        dir=str(path.parent),
+        dir=str(path.parent)
     )
 
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as file:
+        with os.fdopen(
+            fd,
+            "w",
+            encoding="utf-8"
+        ) as file:
+
             json.dump(
                 data,
                 file,
                 ensure_ascii=False,
-                indent=2,
+                indent=2
             )
 
         os.replace(temporary_name, path)
@@ -217,7 +219,7 @@ def write_json(path: Path, data: Any) -> None:
         raise
 
 
-def append_unique(items: list, item: dict, key: str) -> bool:
+def append_unique(items, item, key):
     existing = {
         row.get(key)
         for row in items
@@ -232,33 +234,79 @@ def append_unique(items: list, item: dict, key: str) -> bool:
     return True
 
 
-# ---------------------------------------------------------
-# CONFIGURATION
-# ---------------------------------------------------------
+# =========================================================
+# YAML CONFIGURATION
+# =========================================================
 
-def load_config() -> dict:
+def load_config():
+
     if not CONFIG_FILE.exists():
         raise FileNotFoundError(
-            f"ACE configuration not found: {CONFIG_FILE}"
+            "ACE YAML configuration not found: "
+            + str(CONFIG_FILE)
         )
 
-    with CONFIG_FILE.open("r", encoding="utf-8") as file:
-        config = yaml.safe_load(file) or {}
+    with CONFIG_FILE.open(
+        "r",
+        encoding="utf-8"
+    ) as file:
+
+        raw = file.read()
+
+    # Remove decorative separator lines.
+    cleaned_lines = []
+
+    for line in raw.splitlines():
+
+        stripped = line.strip()
+
+        if not stripped:
+            cleaned_lines.append(line)
+            continue
+
+        if re.fullmatch(r"=+", stripped):
+            continue
+
+        # Remove decorative headings, not YAML key/value lines.
+        if (
+            stripped.isupper()
+            and ":" not in stripped
+            and not stripped.startswith("-")
+            and len(stripped) > 3
+        ):
+            continue
+
+        cleaned_lines.append(line)
+
+    cleaned_yaml = "\n".join(cleaned_lines)
+
+    try:
+        config = yaml.safe_load(cleaned_yaml) or {}
+
+    except yaml.YAMLError as exc:
+        raise ValueError(
+            "ACE YAML is not valid YAML. "
+            "Please check its indentation and list formatting. "
+            f"Details: {exc}"
+        ) from exc
 
     if not isinstance(config, dict):
-        raise ValueError("ACE YAML must contain a mapping.")
+        raise ValueError(
+            "ACE YAML must contain a configuration mapping."
+        )
 
     return config
 
 
-def get_investors(config: dict) -> list[dict]:
+def get_investors(config):
+
     investors = config.get("investors", [])
 
     if isinstance(investors, dict):
+
         output = []
 
         for investor_id, details in investors.items():
-            details = details or {}
 
             if not isinstance(details, dict):
                 continue
@@ -272,12 +320,13 @@ def get_investors(config: dict) -> list[dict]:
 
     if not isinstance(investors, list):
         raise ValueError(
-            "The YAML investors section must be a list or mapping."
+            "The investors section must be a YAML list."
         )
 
     result = []
 
     for investor in investors:
+
         if not isinstance(investor, dict):
             continue
 
@@ -309,377 +358,18 @@ def get_investors(config: dict) -> list[dict]:
             **investor,
             "id": str(investor_id),
             "name": clean_text(name),
-            "aliases": sorted(set(aliases)),
+            "aliases": sorted(set(aliases))
         })
 
     return result
 
 
-# ---------------------------------------------------------
-# HTTP CLIENT
-# ---------------------------------------------------------
+# =========================================================
+# COMPANY UNIVERSE
+# =========================================================
 
-class ExchangeClient:
+def bse_scrip_code(company):
 
-    def __init__(self):
-        self.session = requests.Session()
-
-        retry = Retry(
-            total=3,
-            connect=3,
-            read=3,
-            backoff_factor=1,
-            status_forcelist=[
-                429,
-                500,
-                502,
-                503,
-                504,
-            ],
-            allowed_methods=frozenset(["GET"]),
-        )
-
-        adapter = HTTPAdapter(max_retries=retry)
-
-        self.session.mount("https://", adapter)
-
-        self.session.headers.update({
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 "
-                "(KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            ),
-            "Accept": (
-                "application/json, text/plain, "
-                "text/html, */*"
-            ),
-            "Accept-Language": "en-US,en;q=0.9",
-            "Connection": "keep-alive",
-        })
-
-    def warm_nse(self) -> None:
-        for url in (
-            NSE_HOME,
-            "https://www.nseindia.com/market-data/"
-            "corporate-filings-equity",
-        ):
-            try:
-                self.session.get(
-                    url,
-                    timeout=20,
-                )
-            except Exception as exc:
-                LOG.warning(
-                    "NSE warm-up failed: %s",
-                    exc,
-                )
-
-    def get(
-        self,
-        url: str,
-        params: dict | None = None,
-        referer: str | None = None,
-        timeout: int = 30,
-    ) -> requests.Response:
-
-        headers = {}
-
-        if referer:
-            headers["Referer"] = referer
-
-        response = self.session.get(
-            url,
-            params=params,
-            headers=headers,
-            timeout=timeout,
-        )
-
-        response.raise_for_status()
-
-        return response
-
-    def get_json(
-        self,
-        url: str,
-        params: dict | None = None,
-        referer: str | None = None,
-    ) -> Any:
-
-        response = self.get(
-            url,
-            params=params,
-            referer=referer,
-        )
-
-        try:
-            return response.json()
-        except ValueError as exc:
-            raise RuntimeError(
-                "Exchange returned non-JSON response: "
-                + response.text[:250]
-            ) from exc
-
-
-# ---------------------------------------------------------
-# INVESTOR IDENTITY MATCHING
-# ---------------------------------------------------------
-
-class InvestorMatcher:
-
-    def __init__(self, investors: list[dict]):
-        self.investors = investors
-
-        self.alias_map = defaultdict(set)
-
-        for investor in investors:
-            investor_id = investor["id"]
-
-            for alias in investor.get("aliases", []):
-                alias = normalise_name(alias)
-
-                if alias:
-                    self.alias_map[alias].add(investor_id)
-
-    def match(self, shareholder_name: Any) -> list[str]:
-        name = normalise_name(shareholder_name)
-
-        if not name:
-            return []
-
-        # Exact alias matching only.
-        # Avoid unsafe fuzzy matches between unrelated entities.
-        matches = self.alias_map.get(name, set())
-
-        return sorted(matches)
-
-
-# ---------------------------------------------------------
-# NSE DATA
-# ---------------------------------------------------------
-
-def unwrap_rows(payload: Any) -> list[dict]:
-    """
-    NSE response formats can change.
-
-    Return dictionaries from common list containers.
-    """
-
-    if isinstance(payload, list):
-        return [
-            item for item in payload
-            if isinstance(item, dict)
-        ]
-
-    if not isinstance(payload, dict):
-        return []
-
-    preferred_keys = (
-        "data",
-        "records",
-        "shareholding",
-        "shareHolding",
-        "shareholdingData",
-        "table",
-        "Table",
-    )
-
-    for key in preferred_keys:
-        value = payload.get(key)
-
-        if isinstance(value, list):
-            return [
-                item for item in value
-                if isinstance(item, dict)
-            ]
-
-        if isinstance(value, dict):
-            nested = unwrap_rows(value)
-
-            if nested:
-                return nested
-
-    for value in payload.values():
-        if isinstance(value, list):
-            rows = [
-                item for item in value
-                if isinstance(item, dict)
-            ]
-
-            if rows:
-                return rows
-
-    return []
-
-
-def find_value(row: dict, names: tuple[str, ...]) -> Any:
-    indexed = {
-        normalise_key(key): value
-        for key, value in row.items()
-    }
-
-    for name in names:
-        value = indexed.get(normalise_key(name))
-
-        if value not in (None, ""):
-            return value
-
-    return None
-
-
-def normalise_holding_row(
-    row: dict,
-    exchange: str,
-    company_symbol: str | None = None,
-    company_name: str | None = None,
-    isin: str | None = None,
-) -> dict | None:
-
-    holder = find_value(
-        row,
-        (
-            "nameOfShareholder",
-            "shareholderName",
-            "name",
-            "investorName",
-            "holderName",
-            "shareholder",
-            "categoryName",
-            "Name of Shareholder",
-        ),
-    )
-
-    shares = to_number(
-        find_value(
-            row,
-            (
-                "noOfShares",
-                "numberOfShares",
-                "shares",
-                "shareholding",
-                "totalShares",
-                "equityShares",
-                "quantity",
-                "No. of Shares",
-            ),
-        )
-    )
-
-    percentage = to_number(
-        find_value(
-            row,
-            (
-                "percentage",
-                "percentageOfShareholding",
-                "shareholdingPercentage",
-                "holdingPercentage",
-                "perc",
-                "shareholding",
-                "Percentage of Shareholding",
-            ),
-        )
-    )
-
-    if not holder:
-        return None
-
-    if shares is None and percentage is None:
-        return None
-
-    return {
-        "exchange": exchange,
-        "symbol": company_symbol,
-        "company": company_name,
-        "isin": isin,
-        "shareholder": clean_text(holder),
-        "shares": shares,
-        "percentage": percentage,
-        "raw": row,
-    }
-
-
-def extract_company_metadata(payload: Any) -> dict:
-    if not isinstance(payload, dict):
-        return {}
-
-    return {
-        "symbol": (
-            payload.get("symbol")
-            or payload.get("Symbol")
-        ),
-        "company": (
-            payload.get("companyName")
-            or payload.get("company")
-            or payload.get("name")
-        ),
-        "isin": (
-            payload.get("isin")
-            or payload.get("ISIN")
-        ),
-    }
-
-
-def fetch_nse_shareholding(
-    client: ExchangeClient,
-    symbol: str,
-) -> tuple[list[dict], dict]:
-
-    payload = client.get_json(
-        NSE_SHAREHOLDING_URL,
-        params={
-            "index": "equities",
-            "symbol": symbol,
-        },
-        referer=NSE_HOME,
-    )
-
-    metadata = extract_company_metadata(payload)
-
-    rows = unwrap_rows(payload)
-
-    holdings = []
-
-    for row in rows:
-        holding = normalise_holding_row(
-            row,
-            exchange="NSE",
-            company_symbol=symbol,
-            company_name=metadata.get("company"),
-            isin=metadata.get("isin"),
-        )
-
-        if holding:
-            holdings.append(holding)
-
-    return holdings, metadata
-
-
-def fetch_nse_announcements(
-    client: ExchangeClient,
-    symbol: str | None = None,
-) -> list[dict]:
-
-    params = {
-        "index": "equities",
-    }
-
-    if symbol:
-        params["symbol"] = symbol
-
-    payload = client.get_json(
-        NSE_ANNOUNCEMENTS_URL,
-        params=params,
-        referer=NSE_HOME,
-    )
-
-    return unwrap_rows(payload)
-
-
-# ---------------------------------------------------------
-# BSE FILINGS
-# ---------------------------------------------------------
-
-def bse_scrip_code(company: dict) -> str | None:
     value = (
         company.get("bse_code")
         or company.get("scrip_code")
@@ -692,284 +382,15 @@ def bse_scrip_code(company: dict) -> str | None:
     return str(value).strip()
 
 
-def fetch_bse_filing_index(
-    client: ExchangeClient,
-    scrip_code: str,
-) -> list[dict]:
-
-    payload = client.get_json(
-        BSE_SHAREHOLDING_URL,
-        params={
-            "scripcode": scrip_code,
-            "flag": "0",
-            "indtype": "",
-        },
-        referer=BSE_HOME,
-    )
-
-    if isinstance(payload, dict):
-        rows = payload.get("Table")
-
-        if isinstance(rows, list):
-            return [
-                row for row in rows
-                if isinstance(row, dict)
-            ]
-
-    return unwrap_rows(payload)
-
-
-def find_filing_value(
-    filing: dict,
-    names: tuple[str, ...],
-) -> Any:
-
-    return find_value(filing, names)
-
-
-def bse_attachment_url(filing: dict) -> str | None:
-    attachment = find_filing_value(
-        filing,
-        (
-            "XBRLAttachment",
-            "xbrlAttachment",
-            "attachment",
-            "Attachment",
-        ),
-    )
-
-    if not attachment:
-        return None
-
-    attachment = clean_text(attachment)
-
-    if attachment.startswith("http://") or attachment.startswith("https://"):
-        return attachment
-
-    return urljoin(BSE_FILE_BASE, attachment.lstrip("/"))
-
-
-def bse_filing_date(filing: dict) -> str | None:
-    value = find_filing_value(
-        filing,
-        (
-            "broadcastTime",
-            "BroadcastTime",
-            "filingDate",
-            "date",
-        ),
-    )
-
-    return clean_text(value) or None
-
-
-def bse_quarter(filing: dict) -> str | None:
-    value = find_filing_value(
-        filing,
-        (
-            "sQtrName",
-            "quarter",
-            "quarterName",
-            "EndDate",
-        ),
-    )
-
-    return clean_text(value) or None
-
-
-def parse_bse_xbrl_html(
-    html: str,
-    company: dict,
-) -> list[dict]:
-    """
-    Parse shareholder rows from BSE XBRL HTML tables.
-
-    The XBRL document layout can change. This parser:
-      - Reads HTML tables.
-      - Identifies shareholder/name columns.
-      - Looks for share count and percentage columns.
-      - Keeps the original row text as evidence.
-
-    It does not invent missing values.
-    """
-
-    soup = BeautifulSoup(html, "html.parser")
-
-    symbol = company.get("symbol")
-    company_name = company.get("name")
-    isin = company.get("isin")
-
-    output = []
-
-    for table in soup.find_all("table"):
-
-        rows = table.find_all("tr")
-
-        if len(rows) < 2:
-            continue
-
-        header = []
-
-        for cell in rows[0].find_all(["th", "td"]):
-            header.append(
-                normalise_key(cell.get_text(" ", strip=True))
-            )
-
-        if not header:
-            continue
-
-        name_index = None
-        shares_index = None
-        percentage_index = None
-
-        for index, heading in enumerate(header):
-
-            if any(
-                term in heading
-                for term in (
-                    "nameofshareholder",
-                    "shareholdername",
-                    "nameofholder",
-                    "nameofpromoter",
-                )
-            ):
-                name_index = index
-
-            if any(
-                term in heading
-                for term in (
-                    "noofshares",
-                    "numberofshares",
-                    "totalshares",
-                    "equityshares",
-                )
-            ):
-                shares_index = index
-
-            if any(
-                term in heading
-                for term in (
-                    "percentage",
-                    "shareholding",
-                    "percentofholding",
-                )
-            ):
-                percentage_index = index
-
-        if name_index is None:
-            continue
-
-        for row in rows[1:]:
-
-            cells = row.find_all(["td", "th"])
-
-            if len(cells) <= name_index:
-                continue
-
-            values = [
-                clean_text(cell.get_text(" ", strip=True))
-                for cell in cells
-            ]
-
-            holder = values[name_index]
-
-            if not holder:
-                continue
-
-            shares = None
-            percentage = None
-
-            if (
-                shares_index is not None
-                and shares_index < len(values)
-            ):
-                shares = to_number(values[shares_index])
-
-            if (
-                percentage_index is not None
-                and percentage_index < len(values)
-            ):
-                percentage = to_number(
-                    values[percentage_index]
-                )
-
-            # Do not treat arbitrary company/category rows as investor holdings.
-            if shares is None and percentage is None:
-                continue
-
-            output.append({
-                "exchange": "BSE",
-                "symbol": symbol,
-                "company": company_name,
-                "isin": isin,
-                "shareholder": holder,
-                "shares": shares,
-                "percentage": percentage,
-                "raw": {
-                    "headers": header,
-                    "values": values,
-                },
-            })
-
-    return output
-
-
-def fetch_bse_xbrl(
-    client: ExchangeClient,
-    filing: dict,
-    company: dict,
-) -> tuple[list[dict], str | None]:
-
-    url = bse_attachment_url(filing)
-
-    if not url:
-        return [], None
-
-    response = client.get(
-        url,
-        referer=BSE_HOME,
-        timeout=40,
-    )
-
-    content_type = response.headers.get(
-        "Content-Type",
-        "",
-    ).lower()
-
-    if "pdf" in content_type or url.lower().endswith(".pdf"):
-        LOG.info(
-            "BSE filing is PDF; PDF parser is not enabled: %s",
-            url,
-        )
-
-        return [], url
-
-    holdings = parse_bse_xbrl_html(
-        response.text,
-        company,
-    )
-
-    return holdings, url
-
-
-# ---------------------------------------------------------
-# COMPANY UNIVERSE
-# ---------------------------------------------------------
-
-def get_company_universe(config: dict) -> list[dict]:
-    """
-    Companies may be supplied in the YAML.
-
-    NSE symbol and BSE scrip code are both supported.
-    """
+def get_company_universe(config):
 
     companies = config.get("companies", [])
 
     if isinstance(companies, dict):
+
         output = []
 
         for symbol, details in companies.items():
-            details = details or {}
 
             if not isinstance(details, dict):
                 details = {}
@@ -987,6 +408,7 @@ def get_company_universe(config: dict) -> list[dict]:
     result = []
 
     for company in companies:
+
         if not isinstance(company, dict):
             continue
 
@@ -1008,71 +430,616 @@ def get_company_universe(config: dict) -> list[dict]:
                 company.get("name")
                 or company.get("company")
             ) or None,
-            "isin": clean_text(company.get("isin")) or None,
+            "isin": clean_text(
+                company.get("isin")
+            ) or None
         })
 
     return result
 
 
-# ---------------------------------------------------------
-# HOLDING NORMALISATION
-# ---------------------------------------------------------
+# =========================================================
+# HTTP CLIENT
+# =========================================================
 
-def attach_investor_identity(
-    holding: dict,
-    matcher: InvestorMatcher,
-) -> dict | None:
+class ExchangeClient:
+
+    def __init__(self):
+
+        self.session = requests.Session()
+
+        retry = Retry(
+            total=3,
+            connect=3,
+            read=3,
+            backoff_factor=1,
+            status_forcelist=[
+                429,
+                500,
+                502,
+                503,
+                504
+            ],
+            allowed_methods=frozenset(["GET"])
+        )
+
+        adapter = HTTPAdapter(max_retries=retry)
+
+        self.session.mount("https://", adapter)
+
+        self.session.headers.update({
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 "
+                "(KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            "Accept": (
+                "application/json, text/plain, "
+                "text/html, */*"
+            ),
+            "Accept-Language": "en-US,en;q=0.9",
+            "Connection": "keep-alive"
+        })
+
+    def warm_nse(self):
+
+        urls = [
+            NSE_HOME,
+            (
+                "https://www.nseindia.com/market-data/"
+                "corporate-filings-equity"
+            )
+        ]
+
+        for url in urls:
+
+            try:
+                self.session.get(
+                    url,
+                    timeout=20
+                )
+
+            except Exception as exc:
+                LOG.warning(
+                    "NSE warm-up failed: %s",
+                    exc
+                )
+
+    def get(
+        self,
+        url,
+        params=None,
+        referer=None,
+        timeout=30
+    ):
+
+        headers = {}
+
+        if referer:
+            headers["Referer"] = referer
+
+        response = self.session.get(
+            url,
+            params=params,
+            headers=headers,
+            timeout=timeout
+        )
+
+        response.raise_for_status()
+
+        return response
+
+    def get_json(
+        self,
+        url,
+        params=None,
+        referer=None
+    ):
+
+        response = self.get(
+            url,
+            params=params,
+            referer=referer
+        )
+
+        try:
+            return response.json()
+
+        except ValueError as exc:
+            raise RuntimeError(
+                "Exchange returned non-JSON response: "
+                + response.text[:250]
+            ) from exc
+
+
+# =========================================================
+# INVESTOR MATCHING
+# =========================================================
+
+class InvestorMatcher:
+
+    def __init__(self, investors):
+
+        self.alias_map = defaultdict(set)
+
+        for investor in investors:
+
+            investor_id = investor["id"]
+
+            for alias in investor.get("aliases", []):
+
+                alias = normalise_name(alias)
+
+                if alias:
+                    self.alias_map[alias].add(investor_id)
+
+    def match(self, shareholder_name):
+
+        name = normalise_name(shareholder_name)
+
+        if not name:
+            return []
+
+        return sorted(
+            self.alias_map.get(name, set())
+        )
+
+
+def attach_investor_identity(holding, matcher):
 
     shareholder = holding.get("shareholder")
 
     matches = matcher.match(shareholder)
 
-    if not matches:
+    if len(matches) != 1:
         return None
 
-    # Multiple investor IDs matching the same exact alias is ambiguous.
-    if len(matches) > 1:
-        holding["identity_status"] = "ambiguous"
-        holding["matched_investors"] = matches
-
-        LOG.warning(
-            "Ambiguous investor identity: %s -> %s",
-            shareholder,
-            matches,
-        )
-
-        return None
-
-    investor_id = matches[0]
-
-    holding["investor_id"] = investor_id
+    holding["investor_id"] = matches[0]
     holding["identity_status"] = "verified_alias"
 
     return holding
 
 
-def holding_key(holding: dict) -> str:
-    identity = (
-        holding.get("isin")
-        or holding.get("symbol")
-        or holding.get("company")
-        or "UNKNOWN"
+# =========================================================
+# DATA EXTRACTION HELPERS
+# =========================================================
+
+def unwrap_rows(payload):
+
+    if isinstance(payload, list):
+        return [
+            row for row in payload
+            if isinstance(row, dict)
+        ]
+
+    if not isinstance(payload, dict):
+        return []
+
+    preferred = [
+        "data",
+        "records",
+        "shareholding",
+        "shareHolding",
+        "shareholdingData",
+        "table",
+        "Table"
+    ]
+
+    for key in preferred:
+
+        value = payload.get(key)
+
+        if isinstance(value, list):
+            return [
+                row for row in value
+                if isinstance(row, dict)
+            ]
+
+        if isinstance(value, dict):
+            rows = unwrap_rows(value)
+
+            if rows:
+                return rows
+
+    return []
+
+
+def find_value(row, names):
+
+    indexed = {
+        normalise_key(key): value
+        for key, value in row.items()
+    }
+
+    for name in names:
+
+        value = indexed.get(
+            normalise_key(name)
+        )
+
+        if value not in (None, ""):
+            return value
+
+    return None
+
+
+def normalise_holding_row(
+    row,
+    exchange,
+    company
+):
+
+    holder = find_value(
+        row,
+        (
+            "nameOfShareholder",
+            "shareholderName",
+            "name",
+            "investorName",
+            "holderName",
+            "shareholder",
+            "Name of Shareholder"
+        )
     )
 
-    return stable_hash(
-        identity,
-        holding.get("investor_id"),
-        holding.get("quarter"),
+    shares = to_number(
+        find_value(
+            row,
+            (
+                "noOfShares",
+                "numberOfShares",
+                "shares",
+                "totalShares",
+                "equityShares",
+                "quantity",
+                "No. of Shares"
+            )
+        )
     )
 
+    percentage = to_number(
+        find_value(
+            row,
+            (
+                "percentageOfShareholding",
+                "shareholdingPercentage",
+                "holdingPercentage",
+                "percentage",
+                "perc",
+                "Percentage of Shareholding"
+            )
+        )
+    )
+
+    if not holder:
+        return None
+
+    if shares is None and percentage is None:
+        return None
+
+    return {
+        "exchange": exchange,
+        "symbol": company.get("symbol"),
+        "company": company.get("name"),
+        "isin": company.get("isin"),
+        "shareholder": clean_text(holder),
+        "shares": shares,
+        "percentage": percentage,
+        "raw": row
+    }
+
+
+# =========================================================
+# NSE
+# =========================================================
+
+def fetch_nse_shareholding(client, company):
+
+    symbol = company.get("symbol")
+
+    payload = client.get_json(
+        NSE_SHAREHOLDING_URL,
+        params={
+            "index": "equities",
+            "symbol": symbol
+        },
+        referer=NSE_HOME
+    )
+
+    metadata = {}
+
+    if isinstance(payload, dict):
+
+        metadata = {
+            "company": (
+                payload.get("companyName")
+                or payload.get("company")
+                or payload.get("name")
+            ),
+            "isin": (
+                payload.get("isin")
+                or payload.get("ISIN")
+            )
+        }
+
+    rows = unwrap_rows(payload)
+
+    holdings = []
+
+    for row in rows:
+
+        holding = normalise_holding_row(
+            row,
+            "NSE",
+            company
+        )
+
+        if holding:
+            holdings.append(holding)
+
+    return holdings, metadata
+
+
+# =========================================================
+# BSE
+# =========================================================
+
+def fetch_bse_filing_index(client, code):
+
+    payload = client.get_json(
+        BSE_SHAREHOLDING_URL,
+        params={
+            "scripcode": code,
+            "flag": "0",
+            "indtype": ""
+        },
+        referer=BSE_HOME
+    )
+
+    if isinstance(payload, dict):
+
+        rows = payload.get("Table")
+
+        if isinstance(rows, list):
+            return [
+                row for row in rows
+                if isinstance(row, dict)
+            ]
+
+    return unwrap_rows(payload)
+
+
+def filing_value(filing, names):
+    return find_value(filing, names)
+
+
+def bse_attachment_url(filing):
+
+    attachment = filing_value(
+        filing,
+        (
+            "XBRLAttachment",
+            "xbrlAttachment",
+            "attachment",
+            "Attachment"
+        )
+    )
+
+    if not attachment:
+        return None
+
+    attachment = clean_text(attachment)
+
+    if attachment.startswith(("http://", "https://")):
+        return attachment
+
+    return urljoin(
+        BSE_FILE_BASE,
+        attachment.lstrip("/")
+    )
+
+
+def bse_filing_date(filing):
+
+    value = filing_value(
+        filing,
+        (
+            "broadcastTime",
+            "BroadcastTime",
+            "filingDate",
+            "date"
+        )
+    )
+
+    return clean_text(value) or None
+
+
+def bse_quarter(filing):
+
+    value = filing_value(
+        filing,
+        (
+            "sQtrName",
+            "quarter",
+            "quarterName",
+            "EndDate"
+        )
+    )
+
+    return clean_text(value) or "UNKNOWN"
+
+
+def parse_bse_xbrl_html(html, company):
+
+    soup = BeautifulSoup(
+        html,
+        "html.parser"
+    )
+
+    output = []
+
+    for table in soup.find_all("table"):
+
+        rows = table.find_all("tr")
+
+        if len(rows) < 2:
+            continue
+
+        header = [
+            normalise_key(
+                cell.get_text(" ", strip=True)
+            )
+            for cell in rows[0].find_all(["th", "td"])
+        ]
+
+        name_index = None
+        shares_index = None
+        percentage_index = None
+
+        for index, heading in enumerate(header):
+
+            if any(
+                term in heading
+                for term in (
+                    "nameofshareholder",
+                    "shareholdername",
+                    "nameofholder"
+                )
+            ):
+                name_index = index
+
+            if any(
+                term in heading
+                for term in (
+                    "noofshares",
+                    "numberofshares",
+                    "totalshares",
+                    "equityshares"
+                )
+            ):
+                shares_index = index
+
+            if any(
+                term in heading
+                for term in (
+                    "percentage",
+                    "shareholding",
+                    "percentofholding"
+                )
+            ):
+                percentage_index = index
+
+        if name_index is None:
+            continue
+
+        for row in rows[1:]:
+
+            cells = row.find_all(["td", "th"])
+
+            values = [
+                clean_text(
+                    cell.get_text(" ", strip=True)
+                )
+                for cell in cells
+            ]
+
+            if len(values) <= name_index:
+                continue
+
+            holder = values[name_index]
+
+            if not holder:
+                continue
+
+            shares = None
+            percentage = None
+
+            if (
+                shares_index is not None
+                and shares_index < len(values)
+            ):
+                shares = to_number(
+                    values[shares_index]
+                )
+
+            if (
+                percentage_index is not None
+                and percentage_index < len(values)
+            ):
+                percentage = to_number(
+                    values[percentage_index]
+                )
+
+            if shares is None and percentage is None:
+                continue
+
+            output.append({
+                "exchange": "BSE",
+                "symbol": company.get("symbol"),
+                "company": company.get("name"),
+                "isin": company.get("isin"),
+                "shareholder": holder,
+                "shares": shares,
+                "percentage": percentage,
+                "raw": {
+                    "headers": header,
+                    "values": values
+                }
+            })
+
+    return output
+
+
+def fetch_bse_xbrl(client, filing, company):
+
+    url = bse_attachment_url(filing)
+
+    if not url:
+        return [], None
+
+    response = client.get(
+        url,
+        referer=BSE_HOME,
+        timeout=40
+    )
+
+    content_type = response.headers.get(
+        "Content-Type",
+        ""
+    ).lower()
+
+    if (
+        "pdf" in content_type
+        or url.lower().endswith(".pdf")
+    ):
+        LOG.warning(
+            "PDF filing retained but not parsed: %s",
+            url
+        )
+
+        return [], url
+
+    return (
+        parse_bse_xbrl_html(
+            response.text,
+            company
+        ),
+        url
+    )
+
+
+# =========================================================
+# HOLDING STORAGE
+# =========================================================
 
 def make_holding_record(
-    holding: dict,
-    company: dict,
-    quarter: str,
-    filing_date: str | None,
-    source_url: str | None,
-) -> dict:
+    holding,
+    company,
+    quarter,
+    filing_date,
+    source_url
+):
 
     record = {
         "exchange": holding.get("exchange"),
@@ -1097,30 +1064,90 @@ def make_holding_record(
         "percentage": holding.get("percentage"),
         "source_url": source_url,
         "source_evidence": holding.get("raw"),
-        "observed_at": iso_now(),
+        "observed_at": iso_now()
     }
 
-    record["id"] = holding_key(record)
+    record["id"] = stable_hash(
+        record["isin"] or record["symbol"],
+        record["investor_id"],
+        quarter
+    )
 
     return record
 
 
-# ---------------------------------------------------------
-# EVENT DETECTION
-# ---------------------------------------------------------
+def build_filing_record(
+    exchange,
+    company,
+    filing,
+    attachment_url
+):
 
-def quarter_sort_value(value: Any) -> str:
-    return clean_text(value).upper()
+    quarter = bse_quarter(filing)
+
+    filing_date = bse_filing_date(filing)
+
+    record = {
+        "exchange": exchange,
+        "symbol": company.get("symbol"),
+        "company": company.get("name"),
+        "isin": company.get("isin"),
+        "bse_code": company.get("bse_code"),
+        "quarter": quarter,
+        "filing_date": filing_date,
+        "source_url": attachment_url,
+        "raw": filing,
+        "observed_at": iso_now()
+    }
+
+    record["id"] = stable_hash(
+        exchange,
+        record["isin"],
+        record["symbol"],
+        quarter,
+        filing_date,
+        attachment_url
+    )
+
+    return record
 
 
-def group_holdings(holdings: list[dict]) -> dict:
+# =========================================================
+# QUARTER COMPARISON
+# =========================================================
+
+def quarter_sort_value(value):
+
+    value = clean_text(value)
+
+    for fmt in (
+        "%d-%m-%Y",
+        "%Y-%m-%d",
+        "%d/%m/%Y",
+        "%b %Y",
+        "%B %Y"
+    ):
+
+        try:
+            return datetime.strptime(
+                value,
+                fmt
+            ).timestamp()
+
+        except ValueError:
+            pass
+
+    # Unknown quarter formats sort last.
+    return 0
+
+
+def consolidate_holdings(holdings):
+
     grouped = defaultdict(list)
 
     for holding in holdings:
-        if not isinstance(holding, dict):
-            continue
 
-        key = (
+        company_key = (
             holding.get("isin")
             or holding.get("symbol")
             or holding.get("company")
@@ -1129,41 +1156,38 @@ def group_holdings(holdings: list[dict]) -> dict:
         investor_id = holding.get("investor_id")
         quarter = holding.get("quarter")
 
-        if not key or not investor_id or not quarter:
+        if not company_key or not investor_id or not quarter:
             continue
 
-        grouped[(key, investor_id, quarter)].append(holding)
+        grouped[
+            (company_key, investor_id, quarter)
+        ].append(holding)
 
-    return grouped
+    consolidated = {}
 
+    for key, rows in grouped.items():
 
-def combine_duplicate_exchange_rows(rows: list[dict]) -> dict:
-    """
-    Avoid double counting the same company reported by NSE and BSE.
+        rows.sort(
+            key=lambda row: (
+                bool(row.get("isin")),
+                clean_text(row.get("filing_date")),
+                bool(row.get("source_url"))
+            ),
+            reverse=True
+        )
 
-    Prefer a row with ISIN and then the latest filing date.
-    Do not add NSE and BSE quantities together.
-    """
+        # Do not add NSE and BSE quantities together.
+        consolidated[key] = rows[0]
 
-    rows = sorted(
-        rows,
-        key=lambda row: (
-            bool(row.get("isin")),
-            clean_text(row.get("filing_date")),
-            bool(row.get("source_url")),
-        ),
-        reverse=True,
-    )
-
-    return rows[0]
+    return consolidated
 
 
 def make_event(
-    event_type: str,
-    current: dict,
-    previous: dict | None,
-    explanation: str,
-) -> dict:
+    event_type,
+    current,
+    previous,
+    explanation
+):
 
     event = {
         "id": stable_hash(
@@ -1171,7 +1195,7 @@ def make_event(
             current.get("isin") or current.get("symbol"),
             current.get("investor_id"),
             current.get("quarter"),
-            previous.get("quarter") if previous else None,
+            previous.get("quarter") if previous else None
         ),
         "event": event_type,
         "investor_id": current.get("investor_id"),
@@ -1190,15 +1214,15 @@ def make_event(
             previous.get("percentage")
             if previous else None
         ),
-        "explanation": explanation,
         "source_exchange": current.get("exchange"),
         "source_url": current.get("source_url"),
-        "created_at": iso_now(),
+        "explanation": explanation,
+        "created_at": iso_now()
     }
 
     if (
-        current.get("shares") is not None
-        and previous
+        previous
+        and current.get("shares") is not None
         and previous.get("shares") is not None
     ):
         event["share_change"] = (
@@ -1206,8 +1230,8 @@ def make_event(
         )
 
     if (
-        current.get("percentage") is not None
-        and previous
+        previous
+        and current.get("percentage") is not None
         and previous.get("percentage") is not None
     ):
         event["percentage_change"] = (
@@ -1217,21 +1241,18 @@ def make_event(
     return event
 
 
-def compare_holdings(
-    all_holdings: list[dict],
-    config: dict,
-) -> list[dict]:
+def compare_holdings(holdings):
 
-    grouped = group_holdings(all_holdings)
-
-    consolidated = {}
-
-    for key, rows in grouped.items():
-        consolidated[key] = combine_duplicate_exchange_rows(rows)
+    consolidated = consolidate_holdings(holdings)
 
     by_company_investor = defaultdict(list)
 
-    for (company_key, investor_id, quarter), holding in consolidated.items():
+    for (
+        company_key,
+        investor_id,
+        quarter
+    ), holding in consolidated.items():
+
         by_company_investor[
             (company_key, investor_id)
         ].append(holding)
@@ -1249,18 +1270,21 @@ def compare_holdings(
         if not rows:
             continue
 
-        # First observed public disclosure.
         first = rows[0]
 
         if len(rows) == 1:
+
             events.append(
                 make_event(
                     "fresh_entry",
                     first,
                     None,
-                    "First appearance in the available public "
-                    "shareholding records. This does not prove "
-                    "the investor bought shares in this quarter.",
+                    (
+                        "First appearance in available public "
+                        "shareholding records. This does not "
+                        "prove the investor bought shares "
+                        "during this quarter."
+                    )
                 )
             )
 
@@ -1274,97 +1298,74 @@ def compare_holdings(
             old_shares = previous.get("shares")
             new_shares = current.get("shares")
 
-            old_pct = previous.get("percentage")
-            new_pct = current.get("percentage")
-
             if old_shares is None or new_shares is None:
                 continue
 
             change = new_shares - old_shares
 
-            # Percentage and quantity are both retained.
-            # A corporate action can alter quantities.
             if change > 0:
+
                 events.append(
                     make_event(
                         "increased_holding",
                         current,
                         previous,
-                        "Reported share count increased "
-                        "compared with the previous available quarter.",
+                        "Reported share count increased."
                     )
                 )
 
             elif change < 0:
+
                 events.append(
                     make_event(
                         "decreased_holding",
                         current,
                         previous,
-                        "Reported share count decreased "
-                        "compared with the previous available quarter.",
+                        "Reported share count decreased."
                     )
                 )
 
-            # A confirmed exit requires explicit zero evidence.
             elif new_shares == 0:
+
                 events.append(
                     make_event(
                         "confirmed_exit",
                         current,
                         previous,
-                        "The current filing explicitly reports "
-                        "zero shares.",
-                    )
-                )
-
-            # If percentage changed but share count did not,
-            # retain a separate percentage movement.
-            if (
-                old_pct is not None
-                and new_pct is not None
-                and old_pct != new_pct
-                and change == 0
-            ):
-                events.append(
-                    make_event(
-                        "percentage_changed",
-                        current,
-                        previous,
-                        "Reported holding percentage changed "
-                        "while share count remained unchanged.",
+                        "Current filing explicitly reports zero shares."
                     )
                 )
 
     return events
 
 
-# ---------------------------------------------------------
-# MULTI-ACE INVESTOR DETECTION
-# ---------------------------------------------------------
+# =========================================================
+# MULTI-ACE DETECTION
+# =========================================================
 
-def detect_multi_ace(
-    holdings: list[dict],
-) -> list[dict]:
+def detect_multi_ace(holdings):
 
-    company_groups = defaultdict(list)
+    groups = defaultdict(list)
 
     for holding in holdings:
-        key = (
+
+        company_key = (
             holding.get("isin")
             or holding.get("symbol")
         )
 
-        if not key:
+        quarter = holding.get("quarter")
+
+        if not company_key or not quarter:
             continue
 
-        company_groups[
-            (key, holding.get("quarter"))
+        groups[
+            (company_key, quarter)
         ].append(holding)
 
     events = []
 
-    for (company_key, quarter), rows in company_groups.items():
+    for (company_key, quarter), rows in groups.items():
 
         investors = sorted({
             row.get("investor_id")
@@ -1382,7 +1383,7 @@ def detect_multi_ace(
                 "multi_ace",
                 company_key,
                 quarter,
-                *investors,
+                *investors
             ),
             "event": "multi_ace_convergence",
             "company": first.get("company"),
@@ -1393,197 +1394,61 @@ def detect_multi_ace(
             "investor_count": len(investors),
             "explanation": (
                 "At least two distinct verified ACE investor "
-                "identities appear in the same quarter's "
-                "available shareholding records."
+                "identities appear in the same quarter."
             ),
-            "created_at": iso_now(),
+            "created_at": iso_now()
         })
 
     return events
 
 
-# ---------------------------------------------------------
-# SMALL-CAP CLASSIFICATION
-# ---------------------------------------------------------
+# =========================================================
+# MAIN SCANNER
+# =========================================================
 
-def classify_small_cap(
-    company: dict,
-    config: dict,
-) -> str | None:
-
-    """
-    Never guess small-cap status.
-
-    Classification is only possible when an official ranking
-    or market-cap value is supplied in the company record.
-    """
-
-    ranking = to_number(
-        company.get("official_market_cap_rank")
-    )
-
-    configured_limit = (
-        config.get("classification", {})
-        .get("small_cap_max_rank")
-    )
-
-    configured_limit = to_number(configured_limit)
-
-    if (
-        ranking is not None
-        and configured_limit is not None
-    ):
-        if ranking > configured_limit:
-            return "small_cap"
-
-        return "not_small_cap"
-
-    market_cap = to_number(
-        company.get("market_cap")
-    )
-
-    threshold = to_number(
-        config.get("classification", {})
-        .get("small_cap_max_market_cap")
-    )
-
-    if (
-        market_cap is not None
-        and threshold is not None
-    ):
-        if market_cap <= threshold:
-            return "small_cap"
-
-        return "not_small_cap"
-
-    return None
-
-
-def add_small_cap_events(
-    events: list[dict],
-    holdings: list[dict],
-    companies: list[dict],
-    config: dict,
-) -> None:
-
-    company_map = {}
-
-    for company in companies:
-        for key in (
-            company.get("isin"),
-            company.get("symbol"),
-        ):
-            if key:
-                company_map[key] = company
-
-    for event in events:
-
-        if event.get("event") != "fresh_entry":
-            continue
-
-        company = (
-            company_map.get(event.get("isin"))
-            or company_map.get(event.get("symbol"))
-        )
-
-        if not company:
-            continue
-
-        classification = classify_small_cap(
-            company,
-            config,
-        )
-
-        event["market_cap_classification"] = classification
-
-        if classification == "small_cap":
-            event["event"] = "small_cap_entry"
-
-
-# ---------------------------------------------------------
-# ANNOUNCEMENT AND FILING COLLECTION
-# ---------------------------------------------------------
-
-def build_filing_record(
-    exchange: str,
-    company: dict,
-    filing: dict,
-    attachment_url: str | None = None,
-) -> dict:
-
-    quarter = (
-        bse_quarter(filing)
-        or clean_text(filing.get("quarter"))
-        or "UNKNOWN"
-    )
-
-    filing_date = (
-        bse_filing_date(filing)
-        or clean_text(filing.get("filing_date"))
-        or None
-    )
-
-    record = {
-        "exchange": exchange,
-        "symbol": company.get("symbol"),
-        "company": company.get("name"),
-        "isin": company.get("isin"),
-        "bse_code": company.get("bse_code"),
-        "quarter": quarter,
-        "filing_date": filing_date,
-        "source_url": attachment_url,
-        "raw": filing,
-        "observed_at": iso_now(),
-    }
-
-    record["id"] = stable_hash(
-        exchange,
-        record["isin"],
-        record["symbol"],
-        quarter,
-        filing_date,
-        attachment_url,
-    )
-
-    return record
-
-
-# ---------------------------------------------------------
-# MAIN SCAN
-# ---------------------------------------------------------
-
-def run_scan(args: argparse.Namespace) -> int:
+def run_scan(args):
 
     DATA_DIR.mkdir(
         parents=True,
-        exist_ok=True,
+        exist_ok=True
     )
+
+    LOG.info("Loading ACE configuration: %s", CONFIG_FILE)
 
     config = load_config()
 
     investors = get_investors(config)
     companies = get_company_universe(config)
 
+    if not investors:
+        raise RuntimeError(
+            "No investors were loaded from the ACE YAML."
+        )
+
+    if not companies:
+
+        raise RuntimeError(
+            "No companies configured. The current YAML has "
+            "investors but no companies list. Add company "
+            "NSE symbols and/or BSE scrip codes before scanning. "
+            "No market scan has been performed."
+        )
+
     matcher = InvestorMatcher(investors)
 
     existing_filings = read_json(
         FILINGS_FILE,
-        [],
+        []
     )
 
     existing_holdings = read_json(
         HOLDINGS_FILE,
-        [],
+        []
     )
 
     existing_events = read_json(
         EVENTS_FILE,
-        [],
-    )
-
-    state = read_json(
-        STATE_FILE,
-        {},
+        []
     )
 
     if not isinstance(existing_filings, list):
@@ -1594,9 +1459,6 @@ def run_scan(args: argparse.Namespace) -> int:
 
     if not isinstance(existing_events, list):
         existing_events = []
-
-    if not isinstance(state, dict):
-        state = {}
 
     client = ExchangeClient()
 
@@ -1613,7 +1475,7 @@ def run_scan(args: argparse.Namespace) -> int:
     # NSE
     # -----------------------------------------------------
 
-    LOG.info("Starting NSE ACE shareholding scan.")
+    LOG.info("Starting NSE scan.")
 
     client.warm_nse()
 
@@ -1625,9 +1487,10 @@ def run_scan(args: argparse.Namespace) -> int:
             continue
 
         try:
+
             rows, metadata = fetch_nse_shareholding(
                 client,
-                symbol,
+                company
             )
 
             nse_success += 1
@@ -1642,58 +1505,68 @@ def run_scan(args: argparse.Namespace) -> int:
 
                 matched = attach_investor_identity(
                     row,
-                    matcher,
+                    matcher
                 )
 
                 if not matched:
                     continue
 
+                # The NSE endpoint may not provide quarter data.
+                # Never label an unknown quarter as a real quarter.
                 quarter = (
                     row.get("quarter")
+                    or row.get("filing_date")
                     or company.get("quarter")
-                    or config.get("current_quarter")
-                    or "LATEST_AVAILABLE"
                 )
+
+                if not quarter:
+                    LOG.warning(
+                        "NSE %s returned a holding without "
+                        "a verifiable quarter; skipping it.",
+                        symbol
+                    )
+                    continue
 
                 record = make_holding_record(
                     matched,
                     company,
                     clean_text(quarter),
                     row.get("filing_date"),
-                    row.get("source_url"),
+                    row.get("source_url")
                 )
 
                 if append_unique(
                     existing_holdings,
                     record,
-                    "id",
+                    "id"
                 ):
                     new_holdings += 1
 
             LOG.info(
-                "NSE %s: %d rows, %d total holdings added so far",
+                "NSE %s: %d rows",
                 symbol,
-                len(rows),
-                new_holdings,
+                len(rows)
             )
 
         except Exception as exc:
+
             nse_failures += 1
 
             LOG.exception(
-                "NSE shareholding failed for %s: %s",
+                "NSE failed for %s: %s",
                 symbol,
-                exc,
+                exc
             )
 
-        # Conservative request pacing.
-        time.sleep(1.0 + random.random() * 0.5)
+        time.sleep(
+            1.0 + random.random() * 0.5
+        )
 
     # -----------------------------------------------------
     # BSE
     # -----------------------------------------------------
 
-    LOG.info("Starting BSE ACE shareholding scan.")
+    LOG.info("Starting BSE scan.")
 
     for company in companies:
 
@@ -1703,9 +1576,10 @@ def run_scan(args: argparse.Namespace) -> int:
             continue
 
         try:
+
             filings = fetch_bse_filing_index(
                 client,
-                code,
+                code
             )
 
             bse_success += 1
@@ -1722,33 +1596,32 @@ def run_scan(args: argparse.Namespace) -> int:
                     "BSE",
                     company,
                     filing,
-                    attachment_url,
+                    attachment_url
                 )
 
                 if append_unique(
                     existing_filings,
                     filing_record,
-                    "id",
+                    "id"
                 ):
                     new_filings += 1
 
-                # PDF-only filings are retained as filing records.
-                # This initial version parses HTML/XBRL attachments.
                 if not attachment_url:
                     continue
 
                 try:
+
                     rows, source_url = fetch_bse_xbrl(
                         client,
                         filing,
-                        company,
+                        company
                     )
 
                     for row in rows:
 
                         matched = attach_investor_identity(
                             row,
-                            matcher,
+                            matcher
                         )
 
                         if not matched:
@@ -1757,72 +1630,70 @@ def run_scan(args: argparse.Namespace) -> int:
                         record = make_holding_record(
                             matched,
                             company,
-                            quarter or "UNKNOWN",
+                            quarter,
                             bse_filing_date(filing),
-                            source_url,
+                            source_url
                         )
 
                         if append_unique(
                             existing_holdings,
                             record,
-                            "id",
+                            "id"
                         ):
                             new_holdings += 1
 
                 except Exception as exc:
+
                     LOG.warning(
-                        "BSE XBRL parsing failed for %s %s: %s",
+                        "BSE XBRL parsing failed for %s "
+                        "quarter %s: %s",
                         code,
                         quarter,
-                        exc,
+                        exc
                     )
 
-                time.sleep(1.0 + random.random() * 0.5)
+                time.sleep(
+                    1.0 + random.random() * 0.5
+                )
 
             LOG.info(
-                "BSE %s: %d filing records",
+                "BSE %s: %d filings",
                 code,
-                len(filings),
+                len(filings)
             )
 
         except Exception as exc:
+
             bse_failures += 1
 
             LOG.exception(
-                "BSE filing scan failed for %s: %s",
+                "BSE failed for %s: %s",
                 code,
-                exc,
+                exc
             )
 
-        time.sleep(1.0 + random.random() * 0.5)
+        time.sleep(
+            1.0 + random.random() * 0.5
+        )
 
     # -----------------------------------------------------
     # EVENTS
     # -----------------------------------------------------
 
     generated_events = compare_holdings(
-        existing_holdings,
-        config,
+        existing_holdings
     )
 
-    multi_events = detect_multi_ace(
-        existing_holdings,
-    )
-
-    generated_events.extend(multi_events)
-
-    add_small_cap_events(
-        generated_events,
-        existing_holdings,
-        companies,
-        config,
+    generated_events.extend(
+        detect_multi_ace(existing_holdings)
     )
 
     for event in generated_events:
+
         append_unique(
             existing_events,
             event,
-            "id",
+            "id"
         )
 
     # -----------------------------------------------------
@@ -1831,18 +1702,26 @@ def run_scan(args: argparse.Namespace) -> int:
 
     write_json(
         FILINGS_FILE,
-        existing_filings,
+        existing_filings
     )
 
     write_json(
         HOLDINGS_FILE,
-        existing_holdings,
+        existing_holdings
     )
 
     write_json(
         EVENTS_FILE,
-        existing_events,
+        existing_events
     )
+
+    state = read_json(
+        STATE_FILE,
+        {}
+    )
+
+    if not isinstance(state, dict):
+        state = {}
 
     state.update({
         "last_scan": iso_now(),
@@ -1850,23 +1729,23 @@ def run_scan(args: argparse.Namespace) -> int:
         "company_count": len(companies),
         "filing_count": len(existing_filings),
         "holding_count": len(existing_holdings),
-        "event_count": len(existing_events),
+        "event_count": len(existing_events)
     })
 
     write_json(
         STATE_FILE,
-        state,
+        state
     )
 
     status = {
         "last_scan": iso_now(),
         "nse": {
             "successful_companies": nse_success,
-            "failed_companies": nse_failures,
+            "failed_companies": nse_failures
         },
         "bse": {
             "successful_companies": bse_success,
-            "failed_companies": bse_failures,
+            "failed_companies": bse_failures
         },
         "new_filings": new_filings,
         "new_holdings": new_holdings,
@@ -1874,56 +1753,36 @@ def run_scan(args: argparse.Namespace) -> int:
         "total_holdings": len(existing_holdings),
         "total_events": len(existing_events),
         "investor_count": len(investors),
-        "company_count": len(companies),
+        "company_count": len(companies)
     }
 
     write_json(
         STATUS_FILE,
-        status,
-    )
-
-    LOG.info("ACE scan completed.")
-    LOG.info(
-        "NSE success=%d failures=%d",
-        nse_success,
-        nse_failures,
-    )
-    LOG.info(
-        "BSE success=%d failures=%d",
-        bse_success,
-        bse_failures,
-    )
-    LOG.info(
-        "New filings=%d new holdings=%d",
-        new_filings,
-        new_holdings,
+        status
     )
 
     print(
         json.dumps(
             status,
             indent=2,
-            ensure_ascii=False,
+            ensure_ascii=False
         )
     )
 
-    # Return failure only if both exchange sources failed.
     if nse_success == 0 and bse_success == 0:
         LOG.error(
-            "Both NSE and BSE scans failed. "
-            "Check exchange access and response formats."
+            "Both NSE and BSE scans failed."
         )
-
         return 1
 
     return 0
 
 
-# ---------------------------------------------------------
+# =========================================================
 # COMMAND LINE
-# ---------------------------------------------------------
+# =========================================================
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser():
 
     parser = argparse.ArgumentParser(
         description="Share Sanket ACE Investor Scanner"
@@ -1936,14 +1795,14 @@ def build_parser() -> argparse.ArgumentParser:
             "DEBUG",
             "INFO",
             "WARNING",
-            "ERROR",
-        ],
+            "ERROR"
+        ]
     )
 
     return parser
 
 
-def main() -> int:
+def main():
 
     args = build_parser().parse_args()
 
@@ -1954,7 +1813,7 @@ def main() -> int:
             "%(levelname)s "
             "%(name)s: "
             "%(message)s"
-        ),
+        )
     )
 
     try:
@@ -1962,12 +1821,10 @@ def main() -> int:
 
     except KeyboardInterrupt:
         LOG.warning("ACE scan interrupted.")
-
         return 130
 
     except Exception:
         LOG.exception("ACE scanner failed.")
-
         return 1
 
 
