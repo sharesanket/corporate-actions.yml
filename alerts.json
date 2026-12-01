@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T21:26:23+05:30",
+ "updated": "2026-12-01T21:31:24+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,35 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106876036",
+   "source_id": "NSE:106876036",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "small",
+   "order_size": "SMALL ORDER",
+   "announcement_category": "",
+   "exchange": "NSE",
+   "company": "TITAGARH RAIL SYSTEMS LIMITED",
+   "symbol": "TITAGARH",
+   "title": "General Updates",
+   "details": "TITAGARH RAIL SYSTEMS LIMITED has informed the Exchange about Activation of Comprehensive Annual Maintenance Contract for Pune Metro Rail Project",
+   "order_value_crore": 82.31,
+   "current_price": 759.5,
+   "market_cap_crore": 10228.47,
+   "order_percent_of_mcap": 0.8,
+   "trailing_pe": 47.86,
+   "price_to_book": 3.98,
+   "fifty_two_week_high": 971.0,
+   "fifty_two_week_low": 568.7,
+   "time": "01-Dec-2026 21:25:18",
+   "link": "https://nsearchives.nseindia.in/corporate/TWL_01122026212505_IntimationtoSEChangeinPuneMetroContractCondition.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T21:30:59+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-12-01T21:31:24+05:30"
+  },
   {
    "id": "order-NSE:106875949",
    "source_id": "NSE:106875949",
