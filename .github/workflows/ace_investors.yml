@@ -1,11 +1,10 @@
-
 name: Share Sanket - ACE Investor Scanner
 
 on:
   workflow_dispatch:
 
   schedule:
-    # Every 5 minutes during Indian market hours (approximately)
+    # Approximately every 5 minutes during Indian market hours
     - cron: "*/5 3-10 * * 1-5"
 
     # Daily reconciliation
@@ -43,7 +42,11 @@ jobs:
       - name: Check required files
         run: |
           test -f ace/ace_investor_scanner.py
-          test -f ace_investors.yml
+          test -f ace/ace_investors.config
+
+      - name: Validate ACE configuration
+        run: |
+          python -c "import yaml; c=yaml.safe_load(open('ace/ace_investors.config', encoding='utf-8')); assert isinstance(c, dict); assert c.get('investors'), 'No investors configured'; print('ACE configuration valid')"
 
       - name: Run ACE Investor Scanner
         run: |
