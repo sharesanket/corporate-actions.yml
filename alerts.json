@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T09:40:48+05:30",
+ "updated": "2026-12-01T09:45:56+05:30",
  "folders": [
   {
    "id": "emas",
@@ -199,7 +199,7 @@
    "title": "Bagging/Receiving of orders/contracts",
    "details": "NCC Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
    "order_value_crore": null,
-   "market_cap_crore": 8153.84,
+   "market_cap_crore": 8146.94,
    "order_percent_of_mcap": null,
    "trailing_pe": 11.02,
    "price_to_book": 1.0,
@@ -211,7 +211,7 @@
    "detected_at": "2026-11-30T17:30:58+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T17:31:13+05:30",
-   "current_price": 129.87,
+   "current_price": 129.76,
    "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -228,9 +228,9 @@
    "title": "Bagging/Receiving of orders/contracts",
    "details": "Zaggle Prepaid Ocean Services Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
    "order_value_crore": null,
-   "market_cap_crore": 2200.13,
+   "market_cap_crore": 2201.34,
    "order_percent_of_mcap": null,
-   "trailing_pe": 18.41,
+   "trailing_pe": 18.42,
    "price_to_book": 1.52,
    "fifty_two_week_high": 394.9,
    "fifty_two_week_low": 146.65,
@@ -240,7 +240,7 @@
    "detected_at": "2026-11-30T15:00:43+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T15:00:57+05:30",
-   "current_price": 163.48,
+   "current_price": 163.57,
    "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -257,9 +257,9 @@
    "title": "Awarding of order(s)/contract(s)",
    "details": "OM INFRA LIMITED has informed the Exchange about Awarding of order(s)/contract(s)",
    "order_value_crore": 0.48,
-   "market_cap_crore": 736.63,
+   "market_cap_crore": 737.21,
    "order_percent_of_mcap": 0.07,
-   "trailing_pe": 20.67,
+   "trailing_pe": 20.69,
    "price_to_book": 0.97,
    "fifty_two_week_high": 110.5,
    "fifty_two_week_low": 60.1,
@@ -269,7 +269,7 @@
    "detected_at": "2026-11-30T14:15:41+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T14:15:51+05:30",
-   "current_price": 76.49,
+   "current_price": 76.55,
    "pdf_text_status": "Extracted text from 3 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -286,10 +286,10 @@
    "title": "Awarding of order(s)/contract(s)",
    "details": "Marine Electricals (India) Limited has informed the Exchange about Awarding of order(s)/contract(s)",
    "order_value_crore": null,
-   "market_cap_crore": 5890.96,
+   "market_cap_crore": 5876.97,
    "order_percent_of_mcap": null,
-   "trailing_pe": 77.67,
-   "price_to_book": 10.94,
+   "trailing_pe": 77.48,
+   "price_to_book": 10.92,
    "fifty_two_week_high": 490.85,
    "fifty_two_week_low": 150.86,
    "time": "30-Nov-2026 10:52:57",
@@ -298,7 +298,7 @@
    "detected_at": "2026-11-30T11:15:39+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T11:15:48+05:30",
-   "current_price": 420.95,
+   "current_price": 419.95,
    "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -315,10 +315,10 @@
    "title": "Press Release",
    "details": "Kellton Tech Solutions Limited has informed the Exchange regarding a press release dated November 30, 2026, titled \"Kellton Tech Solutions Limited has informed the Exchange regarding a press release dated November 18, 2026, titled Kellton Secures Multi-Year, Multi-Million-Dollar Contract with Fortune 500 Healthcare Company\".",
    "order_value_crore": null,
-   "market_cap_crore": 675.06,
+   "market_cap_crore": 683.03,
    "order_percent_of_mcap": null,
-   "trailing_pe": 7.65,
-   "price_to_book": 0.8,
+   "trailing_pe": 7.74,
+   "price_to_book": 0.81,
    "fifty_two_week_high": 22.0,
    "fifty_two_week_low": 10.66,
    "time": "30-Nov-2026 10:15:38",
@@ -327,7 +327,7 @@
    "detected_at": "2026-11-30T11:10:36+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T11:10:46+05:30",
-   "current_price": 12.7,
+   "current_price": 12.85,
    "pdf_text_status": "Extracted text from 3 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -402,10 +402,10 @@
    "title": "Bagging/Receiving of orders/contracts",
    "details": "BEML Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
    "order_value_crore": 320.0,
-   "market_cap_crore": 19732.0,
+   "market_cap_crore": 19794.46,
    "order_percent_of_mcap": 1.62,
-   "trailing_pe": 34.01,
-   "price_to_book": 6.87,
+   "trailing_pe": 34.12,
+   "price_to_book": 6.89,
    "fifty_two_week_high": 2388.3,
    "fifty_two_week_low": 1355.0,
    "time": "30-Nov-2026 10:22:49",
@@ -414,7 +414,7 @@
    "detected_at": "2026-11-30T10:25:38+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T10:25:40+05:30",
-   "current_price": 2369.1,
+   "current_price": 2376.6,
    "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -460,9 +460,9 @@
    "title": "Bagging/Receiving of orders/contracts",
    "details": "Dilip Buildcon Limited has informed the Exchange about Bagging/Receiving of orders/contracts",
    "order_value_crore": 578.6,
-   "market_cap_crore": 6432.82,
-   "order_percent_of_mcap": 8.99,
-   "trailing_pe": 5.58,
+   "market_cap_crore": 6446.62,
+   "order_percent_of_mcap": 8.98,
+   "trailing_pe": 5.59,
    "price_to_book": 0.89,
    "fifty_two_week_high": 497.0,
    "fifty_two_week_low": 352.8,
@@ -472,7 +472,7 @@
    "detected_at": "2026-11-30T09:50:38+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-30T09:50:40+05:30",
-   "current_price": 396.0,
+   "current_price": 396.85,
    "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
@@ -489,9 +489,9 @@
    "title": "Bagging/Receiving of orders/contracts",
    "details": "Jindal Drilling And Industries Limited has informed the Exchange about Bagging/Receiving of orders/contracts vide two Notifications of Awards from Oil & Natural Gas Corporation Limited.",
    "order_value_crore": null,
-   "market_cap_crore": 1569.33,
+   "market_cap_crore": 1576.86,
    "order_percent_of_mcap": null,
-   "trailing_pe": 8.19,
+   "trailing_pe": 8.23,
    "price_to_book": 0.81,
    "fifty_two_week_high": 704.4,
    "fifty_two_week_low": 440.1,
@@ -501,7 +501,7 @@
    "detected_at": "2026-11-29T20:35:35+05:30",
    "telegram_notified": true,
    "telegram_notified_at": "2026-11-29T20:35:37+05:30",
-   "current_price": 541.5,
+   "current_price": 544.1,
    "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages."
   },
   {
