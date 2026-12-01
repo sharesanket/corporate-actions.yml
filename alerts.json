@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T17:56:14+05:30",
+ "updated": "2026-12-01T18:01:05+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,35 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106875777",
+   "source_id": "NSE:106875777",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "undisclosed",
+   "order_size": "UNDISCLOSED",
+   "announcement_category": "",
+   "exchange": "NSE",
+   "company": "GUJARAT ENERGY LIMITED",
+   "symbol": "GUJENERGY",
+   "title": "General Updates",
+   "details": "GUJARAT ENERGY LIMITED has informed the Exchange about General Updates - Execution of LNG Supply Agreement with QatarEnergy Trading LLC",
+   "order_value_crore": null,
+   "current_price": 254.1,
+   "market_cap_crore": 23840.45,
+   "order_percent_of_mcap": null,
+   "trailing_pe": 10.76,
+   "price_to_book": 1.24,
+   "fifty_two_week_high": 443.75,
+   "fifty_two_week_low": 206.33,
+   "time": "01-Dec-2026 17:57:31",
+   "link": "https://nsearchives.nseindia.in/corporate/GUJGASLTD_01122026175705_1644SECReg30QatarAgreement.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T18:00:46+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-12-01T18:01:05+05:30"
+  },
   {
    "id": "order-NSE:106875680",
    "source_id": "NSE:106875680",
