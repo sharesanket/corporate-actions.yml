@@ -1,0 +1,747 @@
+{
+  "started_at": "2026-12-01T18:42:48.530389+00:00",
+  "universe_size": 2640,
+  "batch_size": 80,
+  "sources": {
+    "NSE": {
+      "scanned": 80,
+      "success": 80,
+      "errors": 0,
+      "ace_records": 0
+    },
+    "BSE": {
+      "scanned": 0,
+      "success": 0,
+      "errors": 0,
+      "ace_records": 0
+    }
+  },
+  "company_results": [
+    {
+      "exchange": "NSE",
+      "symbol": "20MICRONS",
+      "scrip_code": "",
+      "company": "20 Microns Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "21STCENMGM",
+      "scrip_code": "",
+      "company": "21st Century Management Services Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "360ONE",
+      "scrip_code": "",
+      "company": "360 ONE WAM LIMITED",
+      "status": "success",
+      "records_received": 33,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "3BBLACKBIO",
+      "scrip_code": "",
+      "company": "3B Blackbio Dx Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "3IINFOLTD",
+      "scrip_code": "",
+      "company": "3i Infotech Limited",
+      "status": "success",
+      "records_received": 21,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "3MINDIA",
+      "scrip_code": "",
+      "company": "3M India Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "3PLAND",
+      "scrip_code": "",
+      "company": "3P Land Holdings Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "5PAISA",
+      "scrip_code": "",
+      "company": "5Paisa Capital Limited",
+      "status": "success",
+      "records_received": 42,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "63MOONS",
+      "scrip_code": "",
+      "company": "63 moons technologies limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "A2ZINFRA",
+      "scrip_code": "",
+      "company": "A2Z Infra Engineering Limited",
+      "status": "success",
+      "records_received": 47,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AAATECH",
+      "scrip_code": "",
+      "company": "AAA Technologies Limited",
+      "status": "success",
+      "records_received": 22,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AADHARHFC",
+      "scrip_code": "",
+      "company": "Aadhar Housing Finance Limited",
+      "status": "success",
+      "records_received": 11,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AAKASH",
+      "scrip_code": "",
+      "company": "Aakash Exploration Services Limited",
+      "status": "success",
+      "records_received": 31,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AAREYDRUGS",
+      "scrip_code": "",
+      "company": "Aarey Drugs & Pharmaceuticals Limited",
+      "status": "success",
+      "records_received": 29,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARNAV",
+      "scrip_code": "",
+      "company": "Aarnav Fashions Limited",
+      "status": "success",
+      "records_received": 4,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARON",
+      "scrip_code": "",
+      "company": "Aaron Industries Limited",
+      "status": "success",
+      "records_received": 34,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARTECH",
+      "scrip_code": "",
+      "company": "Aartech Solonics Limited",
+      "status": "success",
+      "records_received": 14,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARTIDRUGS",
+      "scrip_code": "",
+      "company": "Aarti Drugs Limited",
+      "status": "success",
+      "records_received": 45,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARTIIND",
+      "scrip_code": "",
+      "company": "Aarti Industries Limited",
+      "status": "success",
+      "records_received": 49,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARTIPHARM",
+      "scrip_code": "",
+      "company": "Aarti Pharmalabs Limited",
+      "status": "success",
+      "records_received": 16,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARTISURF",
+      "scrip_code": "",
+      "company": "Aarti Surfactants Limited",
+      "status": "success",
+      "records_received": 27,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AARVI",
+      "scrip_code": "",
+      "company": "Aarvi Encon Limited",
+      "status": "success",
+      "records_received": 34,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AASTHA",
+      "scrip_code": "",
+      "company": "Aastha Spintex Limited",
+      "status": "success",
+      "records_received": 2,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AAVAS",
+      "scrip_code": "",
+      "company": "Aavas Financiers Limited",
+      "status": "success",
+      "records_received": 33,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABAN",
+      "scrip_code": "",
+      "company": "Aban Offshore Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABANSENT",
+      "scrip_code": "",
+      "company": "Abans Enterprises Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABB",
+      "scrip_code": "",
+      "company": "ABB India Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABBOTINDIA",
+      "scrip_code": "",
+      "company": "Abbott India Limited",
+      "status": "success",
+      "records_received": 13,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABCAPITAL",
+      "scrip_code": "",
+      "company": "Aditya Birla Capital Limited",
+      "status": "success",
+      "records_received": 43,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABCIND",
+      "scrip_code": "",
+      "company": "ABC Industries India Limited",
+      "status": "success",
+      "records_received": 18,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABDL",
+      "scrip_code": "",
+      "company": "Allied Blenders and Distillers Limited",
+      "status": "success",
+      "records_received": 11,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABFRL",
+      "scrip_code": "",
+      "company": "Aditya Birla Fashion and Retail Limited",
+      "status": "success",
+      "records_received": 52,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABINFRA",
+      "scrip_code": "",
+      "company": "A B Infrabuild Limited",
+      "status": "success",
+      "records_received": 26,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABLBL",
+      "scrip_code": "",
+      "company": "Aditya Birla Lifestyle Brands Limited",
+      "status": "success",
+      "records_received": 7,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABMINTLLTD",
+      "scrip_code": "",
+      "company": "ABM International Limited",
+      "status": "success",
+      "records_received": 22,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABMKNO",
+      "scrip_code": "",
+      "company": "ABM Knowledgeware Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABREL",
+      "scrip_code": "",
+      "company": "Aditya Birla Real Estate Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ABSLAMC",
+      "scrip_code": "",
+      "company": "Aditya Birla Sun Life AMC Limited",
+      "status": "success",
+      "records_received": 21,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACC",
+      "scrip_code": "",
+      "company": "ACC Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACCELYA",
+      "scrip_code": "",
+      "company": "Accelya Solutions India Limited",
+      "status": "success",
+      "records_received": 44,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACCURACY",
+      "scrip_code": "",
+      "company": "Accuracy Shipping Limited",
+      "status": "success",
+      "records_received": 30,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACE",
+      "scrip_code": "",
+      "company": "Action Construction Equipment Limited",
+      "status": "success",
+      "records_received": 45,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACEINTEG",
+      "scrip_code": "",
+      "company": "Ace Integrated Solutions Limited",
+      "status": "success",
+      "records_received": 29,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACEVECTOR",
+      "scrip_code": "",
+      "company": "AceVector Limited",
+      "status": "success",
+      "records_received": 1,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACGL",
+      "scrip_code": "",
+      "company": "Automobile Corporation of Goa Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACI",
+      "scrip_code": "",
+      "company": "Archean Chemical Industries Limited",
+      "status": "success",
+      "records_received": 17,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACL",
+      "scrip_code": "",
+      "company": "Andhra Cements Limited",
+      "status": "success",
+      "records_received": 15,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACMESOLAR",
+      "scrip_code": "",
+      "company": "Acme Solar Holdings Limited",
+      "status": "success",
+      "records_received": 10,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACSTECH",
+      "scrip_code": "",
+      "company": "ACS Technologies Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ACUTAAS",
+      "scrip_code": "",
+      "company": "Acutaas Chemicals Limited",
+      "status": "success",
+      "records_received": 24,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADANIENSOL",
+      "scrip_code": "",
+      "company": "Adani Energy Solutions Limited",
+      "status": "success",
+      "records_received": 46,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADANIENT",
+      "scrip_code": "",
+      "company": "Adani Enterprises Limited",
+      "status": "success",
+      "records_received": 47,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADANIGREEN",
+      "scrip_code": "",
+      "company": "Adani Green Energy Limited",
+      "status": "success",
+      "records_received": 34,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADANIPORTS",
+      "scrip_code": "",
+      "company": "Adani Ports and Special Economic Zone Limited",
+      "status": "success",
+      "records_received": 46,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADANIPOWER",
+      "scrip_code": "",
+      "company": "Adani Power Limited",
+      "status": "success",
+      "records_received": 47,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADDIND",
+      "scrip_code": "",
+      "company": "Addi Industries Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADFFOODS",
+      "scrip_code": "",
+      "company": "ADF Foods Limited",
+      "status": "success",
+      "records_received": 50,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADL",
+      "scrip_code": "",
+      "company": "Archidply Decor Limited",
+      "status": "success",
+      "records_received": 25,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADOR",
+      "scrip_code": "",
+      "company": "Ador Welding Limited",
+      "status": "success",
+      "records_received": 45,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADROITIND",
+      "scrip_code": "",
+      "company": "Adroit Industries (India) Limited",
+      "status": "success",
+      "records_received": 2,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADROITINFO",
+      "scrip_code": "",
+      "company": "Adroit Infotech Limited",
+      "status": "success",
+      "records_received": 51,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADSL",
+      "scrip_code": "",
+      "company": "Allied Digital Services Limited",
+      "status": "success",
+      "records_received": 46,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVAIT",
+      "scrip_code": "",
+      "company": "Advait Energy Transitions Limited",
+      "status": "success",
+      "records_received": 5,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVANCE",
+      "scrip_code": "",
+      "company": "Advance Agrolife Limited",
+      "status": "success",
+      "records_received": 5,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVANIHOTR",
+      "scrip_code": "",
+      "company": "Advani Hotels & Resorts (India) Limited",
+      "status": "success",
+      "records_received": 45,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVENTHTL",
+      "scrip_code": "",
+      "company": "Advent Hotels International Limited",
+      "status": "success",
+      "records_received": 5,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVENZYMES",
+      "scrip_code": "",
+      "company": "Advanced Enzyme Technologies Limited",
+      "status": "success",
+      "records_received": 42,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "ADVIKCA",
+      "scrip_code": "",
+      "company": "Advik Capital Limited",
+      "status": "success",
+      "records_received": 0,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEGISLOG",
+      "scrip_code": "",
+      "company": "Aegis Logistics Limited",
+      "status": "success",
+      "records_received": 45,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEGISVOPAK",
+      "scrip_code": "",
+      "company": "Aegis Vopak Terminals Limited",
+      "status": "success",
+      "records_received": 7,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEPL",
+      "scrip_code": "",
+      "company": "Artemis Electricals and Projects Limited",
+      "status": "success",
+      "records_received": 4,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEQUS",
+      "scrip_code": "",
+      "company": "Aequs Limited",
+      "status": "success",
+      "records_received": 5,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEROENTER",
+      "scrip_code": "",
+      "company": "Aeroflex Enterprises Limited",
+      "status": "success",
+      "records_received": 17,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEROFLEX",
+      "scrip_code": "",
+      "company": "Aeroflex Industries Limited",
+      "status": "success",
+      "records_received": 15,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AERONEU",
+      "scrip_code": "",
+      "company": "Aeroflex Neu Limited",
+      "status": "success",
+      "records_received": 17,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AEROPLANE",
+      "scrip_code": "",
+      "company": "Amir Chand Jagdish Kumar (Exports) Limited",
+      "status": "success",
+      "records_received": 4,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AETHER",
+      "scrip_code": "",
+      "company": "Aether Industries Limited",
+      "status": "success",
+      "records_received": 20,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AFCONS",
+      "scrip_code": "",
+      "company": "Afcons Infrastructure Limited",
+      "status": "success",
+      "records_received": 9,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AFFLE",
+      "scrip_code": "",
+      "company": "Affle 3i Limited",
+      "status": "success",
+      "records_received": 34,
+      "ace_records": 0
+    },
+    {
+      "exchange": "NSE",
+      "symbol": "AFFORDABLE",
+      "scrip_code": "",
+      "company": "Affordable Robotic & Automation Limited",
+      "status": "success",
+      "records_received": 11,
+      "ace_records": 0
+    }
+  ],
+  "finished_at": "2026-12-01T18:44:50.857539+00:00",
+  "duration_seconds": 122.33,
+  "new_records_this_run": 0,
+  "total_stored_records": 0,
+  "total_events": 0,
+  "multiple_ace_investor_companies": 0
+}
