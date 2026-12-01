@@ -999,5 +999,388 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
 </script>
 
   <script type="module" src="firebase-members.js"></script>
+<!-- SHARE SANKET - ACE INVESTORS MODULE -->
+<style>
+.ace-wrap{padding:8px 0 24px}
+.ace-intro{padding:15px;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:13px}
+.ace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.ace-card{min-height:125px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:9px;color:var(--fg)}
+.ace-card:hover,.ace-card.active{border-color:var(--btn);background:var(--hover)}
+.ace-card strong{font-size:16px}
+.ace-number{font-size:27px;font-weight:700;color:var(--link);font-family:"JetBrains Mono",monospace}
+.ace-card small{font-size:12px;color:var(--muted)}
+.ace-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ace-toolbar button{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.ace-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ace-table{width:100%;min-width:700px;border-collapse:collapse;font-size:13px}
+.ace-table th,.ace-table td{padding:12px;border-bottom:1px solid var(--line);text-align:left}
+.ace-table th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.ace-table a{color:var(--link);font-weight:600}
+.ace-message{padding:35px 20px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--muted)}
+.ace-message strong{display:block;color:var(--fg);font-size:17px;margin-bottom:8px}
+.ace-status{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ace-status span{font-size:11px;padding:6px 9px;border-radius:6px;background:var(--tag-bg);color:var(--tag-fg)}
+</style>
+
+<script>
+(function(){
+'use strict';
+
+var ACE_BASE='data/ace-investors/';
+var ACE={
+ events:[],
+ holdings:[],
+ filings:[],
+ status:null,
+ loaded:false,
+ loading:false,
+ error:'',
+ category:null
+};
+
+var categories=[
+ {id:'fresh',name:'Fresh Entries',description:'First appearance in disclosed holdings.'},
+ {id:'increased',name:'Increased Holdings',description:'Investors increasing disclosed holdings.'},
+ {id:'decreased',name:'Decreased Holdings',description:'Investors reducing disclosed holdings.'},
+ {id:'exited',name:'Exited Stocks',description:'Officially supported exits only.'},
+ {id:'multiple',name:'Multiple ACE Investors',description:'Stocks held by multiple ACE investors.'},
+ {id:'increasing',name:'Increasing ACE Interest',description:'Companies with rising ACE ownership.'}
+];
+
+function el(tag,attrs,text){
+ var n=document.createElement(tag);
+ Object.keys(attrs||{}).forEach(function(k){
+  if(k==='class')n.className=attrs[k];
+  else if(k==='onclick')n.addEventListener('click',attrs[k]);
+  else n.setAttribute(k,attrs[k]);
+ });
+ if(text!==undefined)n.textContent=text;
+ return n;
+}
+
+function getType(r){
+ var t=String(r.event_type||r.type||r.category||r.change_type||r.activity||'').toLowerCase();
+ if(/fresh|new entr|first appear/.test(t))return 'fresh';
+ if(/increas|addition|added/.test(t))return 'increased';
+ if(/decreas|reduc|trim/.test(t))return 'decreased';
+ if(/exit|sold out|zero holding/.test(t))return 'exited';
+ if(/multiple|converg/.test(t))return 'multiple';
+ if(/increasing interest|rising ownership|aggregate increase/.test(t))return 'increasing';
+ return '';
+}
+
+function getInvestors(r){
+ if(Array.isArray(r.investors))return r.investors.join(', ');
+ return r.investor_name||r.investor||r.ace_investors||'Not specified';
+}
+
+function investorCount(r){
+ if(Array.isArray(r.investors))return r.investors.length;
+ return Number(r.ace_investor_count||r.investor_count||0);
+}
+
+function loadData(){
+ if(ACE.loading||ACE.loaded)return;
+ ACE.loading=true;
+ ACE.error='';
+
+ Promise.all([
+  fetch(ACE_BASE+'events.json',{cache:'no-store'}).then(function(r){
+   if(!r.ok)throw Error('events.json not available');
+   return r.json();
+  }),
+  fetch(ACE_BASE+'holdings.json',{cache:'no-store'}).then(function(r){
+   if(!r.ok)return [];
+   return r.json();
+  }),
+  fetch(ACE_BASE+'filings.json',{cache:'no-store'}).then(function(r){
+   if(!r.ok)return [];
+   return r.json();
+  }),
+  fetch(ACE_BASE+'source-status.json',{cache:'no-store'}).then(function(r){
+   if(!r.ok)return null;
+   return r.json();
+  }).catch(function(){return null;})
+ ]).then(function(v){
+  ACE.events=Array.isArray(v[0])?v[0]:(v[0].events||v[0].alerts||[]);
+  ACE.holdings=Array.isArray(v[1])?v[1]:(v[1].holdings||[]);
+  ACE.filings=Array.isArray(v[2])?v[2]:(v[2].filings||[]);
+  ACE.status=v[3];
+  ACE.loading=false;
+  ACE.loaded=true;
+  renderACE();
+ }).catch(function(e){
+  ACE.loading=false;
+  ACE.loaded=true;
+  ACE.error=e.message||'Unable to load ACE data';
+  renderACE();
+ });
+}
+
+function rowsForCategory(id){
+ var rows=ACE.events.slice();
+
+ if(id){
+  rows=rows.filter(function(r){
+   if(id==='multiple')return getType(r)==='multiple'||investorCount(r)>=2;
+   return getType(r)===id;
+  });
+ }
+
+ var search=document.getElementById('q');
+ var q=search&&!search.hidden?search.value.trim().toLowerCase():'';
+
+ if(q){
+  rows=rows.filter(function(r){
+   return [
+    r.company,r.company_name,r.symbol,r.isin,
+    r.investor,r.investor_name,r.event_type,
+    r.type,r.quarter
+   ].join(' ').toLowerCase().includes(q);
+  });
+ }
+ return rows;
+}
+
+function renderACE(){
+ var content=document.getElementById('content');
+ if(!content)return;
+
+ content.textContent='';
+
+ var wrap=el('div',{class:'ace-wrap'});
+ content.appendChild(wrap);
+
+ wrap.appendChild(el('p',{class:'ace-intro'},
+  {},
+  'ACE Investors tracks public shareholding disclosures from NSE and BSE. These are filing-based updates, not live trade alerts. A first appearance means first appearance in available disclosed data; absence from a filing does not automatically prove an exit.'
+ ));
+
+ if(ACE.status){
+  var status=el('div',{class:'ace-status'});
+  status.appendChild(el('span',{},'Sources: NSE / BSE'));
+  status.appendChild(el('span',{},'Last checked: '+(
+   ACE.status.last_checked||
+   ACE.status.last_live_check||
+   ACE.status.updated_at||
+   'Not reported'
+  )));
+  wrap.appendChild(status);
+ }
+
+ var grid=el('div',{class:'ace-grid'});
+
+ categories.forEach(function(cat){
+  var count=ACE.events.filter(function(r){
+   if(cat.id==='multiple')return getType(r)==='multiple'||investorCount(r)>=2;
+   return getType(r)===cat.id;
+  }).length;
+
+  var card=el('button',{
+   type:'button',
+   class:'ace-card'+(ACE.category===cat.id?' active':''),
+   'aria-pressed':ACE.category===cat.id?'true':'false',
+   onclick:function(){
+    ACE.category=ACE.category===cat.id?null:cat.id;
+    renderACE();
+   }
+  });
+
+  card.appendChild(el('strong',{},cat.name));
+  card.appendChild(el('span',{class:'ace-number'},String(count)));
+  card.appendChild(el('small',{},cat.description));
+  grid.appendChild(card);
+ });
+
+ wrap.appendChild(grid);
+
+ var toolbar=el('div',{class:'ace-toolbar'});
+ toolbar.appendChild(el('button',{
+  type:'button',
+  onclick:function(){ACE.category=null;renderACE();}
+ },'Show all ACE activity'));
+
+ toolbar.appendChild(el('button',{
+  type:'button',
+  onclick:function(){
+   ACE.loaded=false;
+   loadData();
+  }
+ },'Refresh data'));
+
+ wrap.appendChild(toolbar);
+
+ if(ACE.loading){
+  wrap.appendChild(message('Loading ACE disclosures...','Fetching published scanner data.'));
+  return;
+ }
+
+ if(ACE.error){
+  wrap.appendChild(message('ACE data unavailable',ACE.error+' Check that the ACE data files are published.'));
+  return;
+ }
+
+ var rows=rowsForCategory(ACE.category);
+
+ if(!rows.length){
+  wrap.appendChild(message('No matching disclosures','No records are currently published for this category.'));
+  return;
+ }
+
+ var box=el('div',{class:'ace-table-wrap'});
+ var table=el('table',{class:'ace-table'});
+ var head=el('thead');
+ var hr=el('tr');
+
+ ['Company','Symbol','ACE investor(s)','Change','Holding','Quarter / date','Source'].forEach(function(x){
+  hr.appendChild(el('th',{},x));
+ });
+
+ head.appendChild(hr);
+ table.appendChild(head);
+
+ var body=el('tbody');
+
+ rows.forEach(function(r){
+  var tr=el('tr');
+
+  var holding='Not available';
+
+  if(r.percentage!=null)holding=r.percentage+'%';
+  else if(r.holding_pct!=null)holding=r.holding_pct+'%';
+  else if(r.shares!=null)holding=Number(r.shares).toLocaleString('en-IN')+' shares';
+
+  var values=[
+   r.company||r.company_name||'Not available',
+   r.symbol||r.nse_symbol||'—',
+   getInvestors(r),
+   r.event_type||r.change_type||r.type||'Disclosure',
+   holding,
+   r.quarter||r.period||r.filing_date||r.date||'Not available'
+  ];
+
+  values.forEach(function(v){
+   tr.appendChild(el('td',{},String(v)));
+  });
+
+  var td=el('td');
+  var url=r.source_url||r.filing_url||r.url||'';
+
+  if(/^https:\/\//i.test(url)){
+   td.appendChild(el('a',{
+    href:url,
+    target:'_blank',
+    rel:'noopener noreferrer'
+   },'Open official filing'));
+  }else{
+   td.textContent='Link unavailable';
+  }
+
+  tr.appendChild(td);
+  body.appendChild(tr);
+ });
+
+ table.appendChild(body);
+ box.appendChild(table);
+ wrap.appendChild(box);
+
+ wrap.appendChild(el('p',{
+  class:'ace-intro'
+ },'Important: Public shareholding data is periodic and disclosure-limited. An investor disappearing from a filing may have fallen below the disclosure threshold. Treat an exit as confirmed only when an official filing supports it.'));
+}
+
+function message(title,description){
+ var box=el('div',{class:'ace-message'});
+ box.appendChild(el('strong',{},title));
+ box.appendChild(document.createTextNode(description));
+ return box;
+}
+
+function openACE(){
+ var content=document.getElementById('content');
+ if(!content)return;
+
+ var heading=document.getElementById('heading');
+ if(heading)heading.textContent='ACE Investors';
+
+ var search=document.querySelector('.search');
+ if(search)search.hidden=false;
+
+ var chips=document.getElementById('chips');
+ if(chips)chips.textContent='';
+
+ renderACE();
+ loadData();
+}
+
+function addACEButton(){
+ var side=document.getElementById('side');
+ if(!side)return;
+
+ if(side.querySelector('[data-ace-navigation]'))return;
+
+ var button=el('button',{
+  type:'button',
+  class:'nav',
+  'data-ace-navigation':'true',
+  onclick:function(){
+   openACE();
+   side.querySelectorAll('.nav').forEach(function(n){
+    n.removeAttribute('aria-current');
+   });
+   button.setAttribute('aria-current','page');
+   if(window.innerWidth<=860){
+    side.classList.remove('open');
+    var scrim=document.getElementById('scrim');
+    var menu=document.getElementById('menu');
+    if(scrim)scrim.hidden=true;
+    if(menu)menu.setAttribute('aria-expanded','false');
+   }
+  }
+ });
+
+ var icon=document.createElement('span');
+ icon.className='ico';
+ icon.textContent='★';
+ button.appendChild(icon);
+ button.appendChild(document.createTextNode('ACE Investors'));
+
+ var firstLabel=Array.from(side.children).find(function(n){
+  return n.classList&&n.classList.contains('label');
+ });
+
+ if(firstLabel)side.insertBefore(button,firstLabel.nextSibling);
+ else side.appendChild(button);
+}
+
+function start(){
+ var side=document.getElementById('side');
+ if(!side)return;
+
+ addACEButton();
+
+ new MutationObserver(function(){
+  addACEButton();
+ }).observe(side,{childList:true});
+
+ var search=document.getElementById('q');
+ if(search){
+  search.addEventListener('input',function(){
+   if(document.getElementById('heading').textContent.indexOf('ACE Investors')===0){
+    renderACE();
+   }
+  });
+ }
+}
+
+if(document.readyState==='loading'){
+ document.addEventListener('DOMContentLoaded',start);
+}else{
+ start();
+}
+
+})();
+</script>
+<!-- END ACE INVESTORS MODULE -->
 </body>
 </html>"
