@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T16:11:02+05:30",
+ "updated": "2026-12-01T16:15:56+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,35 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106875565",
+   "source_id": "NSE:106875565",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "small",
+   "order_size": "SMALL ORDER",
+   "announcement_category": "",
+   "exchange": "NSE",
+   "company": "Bondada Engineering Limited",
+   "symbol": "BONDADA",
+   "title": "Awarding of order(s)/contract(s)",
+   "details": "Bondada Engineering Limited has informed the Exchange about Awarding of order(s)/contract(s)",
+   "order_value_crore": 7.69,
+   "current_price": 263.45,
+   "market_cap_crore": 2941.99,
+   "order_percent_of_mcap": 0.26,
+   "trailing_pe": 13.31,
+   "price_to_book": 3.68,
+   "fifty_two_week_high": 308.0,
+   "fifty_two_week_low": 228.05,
+   "time": "01-Dec-2026 16:14:24",
+   "link": "https://nsearchives.nseindia.in/corporate/BONDADA_01122026161410_NSE_Disclosure_Signed.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T16:15:44+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-12-01T16:15:56+05:30"
+  },
   {
    "id": "order-NSE:106875547",
    "source_id": "NSE:106875547",
