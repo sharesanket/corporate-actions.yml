@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T16:20:42+05:30",
+ "updated": "2026-12-01T16:25:48+05:30",
  "folders": [
   {
    "id": "emas",
@@ -202,7 +202,7 @@
    "current_price": 351.75,
    "market_cap_crore": 302.45,
    "order_percent_of_mcap": 12.02,
-   "trailing_pe": 5.34,
+   "trailing_pe": 5.16,
    "price_to_book": 0.52,
    "fifty_two_week_high": 455.0,
    "fifty_two_week_low": 252.4,
@@ -346,7 +346,7 @@
    "order_value_crore": null,
    "market_cap_crore": 2187.61,
    "order_percent_of_mcap": null,
-   "trailing_pe": 18.31,
+   "trailing_pe": 18.37,
    "price_to_book": 1.51,
    "fifty_two_week_high": 394.9,
    "fifty_two_week_low": 146.65,
@@ -375,7 +375,7 @@
    "order_value_crore": 0.48,
    "market_cap_crore": 706.39,
    "order_percent_of_mcap": 0.07,
-   "trailing_pe": 19.82,
+   "trailing_pe": 19.99,
    "price_to_book": 0.93,
    "fifty_two_week_high": 110.5,
    "fifty_two_week_low": 60.1,
@@ -607,7 +607,7 @@
    "order_value_crore": null,
    "market_cap_crore": 1547.88,
    "order_percent_of_mcap": null,
-   "trailing_pe": 8.08,
+   "trailing_pe": 12.38,
    "price_to_book": 0.8,
    "fifty_two_week_high": 704.4,
    "fifty_two_week_low": 440.1,
