@@ -781,7 +781,19 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     Promise.all(files).then(function (values) {
       var bulk = parseJsonLines(values[0]);
       var block = parseJsonLines(values[1]);
-      marketActivityFeed = bulk.concat(block).map(marketRecordToAlert);
+      // Show only deals whose actual NSE deal_date is today in India.
+      var todayIST = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+
+      marketActivityFeed = bulk.concat(block)
+        .filter(function (record) {
+          return String(record.deal_date || '').slice(0, 10) === todayIST;
+        })
+        .map(marketRecordToAlert);
       marketActivityFeed.sort(function (a, b) { return (Date.parse(b.time) || 0) - (Date.parse(a.time) || 0); });
       marketActivityStatus = values[2];
       marketActivityLoaded = true;
@@ -813,7 +825,10 @@ h1 .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
     var q = query.trim().toLowerCase();
     if (q) items = items.filter(function (a) { return [a.symbol, a.company, a.client, a.side, a.title, a.remarks].join(' ').toLowerCase().indexOf(q) > -1; });
     if (!items.length) {
-      c.appendChild(h('div', { class: 'empty' }, h('strong', { text: 'No saved deals yet' }), 'The collector may not have received records yet, or the history files may still be empty. This is not proof that NSE had no deals.'));
+      c.appendChild(h('div', { class: 'empty' },
+        h('strong', { text: 'No deals published for today yet' }),
+        'Only NSE deals dated today (India time) are shown here. Yesterday’s and older records remain in the history archive but are not displayed in today’s feed.'
+      ));
       return;
     }
     var lastDay = null, box = null;
