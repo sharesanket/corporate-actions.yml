@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T04:32:10.831626+05:30",
+  "updated": "2026-12-02T04:36:03.638046+05:30",
   "results": [
     {
       "symbol": "SFCTECH",
@@ -98,7 +98,7 @@
       "pdf_extraction": {
         "status": "not_extracted",
         "source_url": "https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
-        "reason": "No recognisable NSE standalone/consolidated results tables found"
+        "reason": "403 Client Error: Forbidden for url: https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf"
       },
       "id": "SFCTECH|Q2 FY2026-27|2026-11-23|https://nsearchives.nseindia.in/corporate/COMPLIANCE_SFC_23112026234018_sfcoutcom.pdf",
       "category": "results",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T04:32:10.831296+05:30"
+      "processed_at": "2026-12-02T04:36:03.638025+05:30"
     },
     {
       "symbol": "SETCO",
