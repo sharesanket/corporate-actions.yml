@@ -1,0 +1,10 @@
+{
+  "last_live_check": "2026-12-01T11:13:15+05:30",
+  "last_live_status": "success",
+  "observed_at": "2026-12-01T11:13:15+05:30",
+  "live_ok": true,
+  "bulk_received": 154,
+  "bulk_new": 154,
+  "block_received": 36,
+  "block_new": 36
+}
