@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T18:51:14+05:30",
+ "updated": "2026-12-01T18:55:58+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,35 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106875889",
+   "source_id": "NSE:106875889",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "undisclosed",
+   "order_size": "UNDISCLOSED",
+   "announcement_category": "Steel And Steel Products",
+   "exchange": "NSE",
+   "company": "Welspun Corp Limited",
+   "symbol": "WELCORP",
+   "title": "Bagging/Receiving of orders/contracts",
+   "details": "Welspun Corp Limited has informed the Exchange about Signing of Multiple Contracts with Saudi Arabian Oil Co. (Aramco) announced by the Company s associate Company viz. East Pipes Integrated Company for Industry, KSA",
+   "order_value_crore": null,
+   "current_price": 2361.8,
+   "market_cap_crore": 62281.59,
+   "order_percent_of_mcap": null,
+   "trailing_pe": 26.32,
+   "price_to_book": 5.86,
+   "fifty_two_week_high": 2900.0,
+   "fifty_two_week_low": 710.0,
+   "time": "01-Dec-2026 18:52:15",
+   "link": "https://nsearchives.nseindia.in/corporate/WELCORP_01122026185110_SEDisclosureEPICOrdersigned.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 1 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T18:55:36+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-12-01T18:55:58+05:30"
+  },
   {
    "id": "order-NSE:106875819",
    "source_id": "NSE:106875819",
