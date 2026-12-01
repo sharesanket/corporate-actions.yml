@@ -1,322 +1,64 @@
-==========================================================
 
-SHARE SANKET - ACE INVESTOR INTELLIGENCE
-
-NSE + BSE ONLY
-
-==========================================================
-
-version: 1
-
-project:
-name: "ACE Investor Intelligence"
-timezone: "Asia/Kolkata"
-
-market_hours:
-start: "09:15"
-end: "15:30"
-weekdays: [1, 2, 3, 4, 5]
-
-monitoring:
-enabled: true
-live_poll_minutes: 5
-final_reconciliation_time: "16:30"
-
-==========================================================
-
-EXCHANGE SOURCES
-
-==========================================================
-
-sources:
-
-nse:
-enabled: true
-base_url: "https://www.nseindia.com"
-index: "equities"
-
-endpoints:
-  shareholding: "/api/corporate-share-holdings-master"
-  announcements: "/api/corporate-announcements"
-
-bse:
-enabled: true
-base_url: "https://api.bseindia.com"
-website: "https://www.bseindia.com"
-
-endpoints:
-  shareholding_index: "/BseIndiaAPI/api/Corp_Shareholding_ng/w"
-
-xbrl_base_url: "https://www.bseindia.com"
-
-headers:
-  referer: "https://www.bseindia.com/"
-  require_referer_only: true
-
-==========================================================
-
-ACE INVESTOR MASTER LIST
-
-==========================================================
-
-investors:
-
-- id: radhakishan_damani
-  name: "Radhakishan Damani"
-  aliases:
-  
-  - "Radhakishan S Damani"
-  - "Radhakishan Shivkishan Damani"
-
-- id: rekha_jhunjhunwala
-  name: "Rekha Jhunjhunwala"
-  aliases:
-  
-  - "Rekha Rakesh Jhunjhunwala"
-
-- id: vijay_kedia
-  name: "Vijay Kedia"
-  aliases:
-  
-  - "Vijay Kishanlal Kedia"
-
-- id: ashish_kacholia
-  name: "Ashish Kacholia"
-  aliases:
-  
-  - "Ashish Rameshchandra Kacholia"
-
-- id: dolly_khanna
-  name: "Dolly Khanna"
-  aliases:
-  
-  - "Rajiv Khanna"
-
-- id: mukul_agrawal
-  name: "Mukul Agrawal"
-  aliases:
-  
-  - "Mukul Mahavir Agrawal"
-
-- id: porinju_veliyath
-  name: "Porinju Veliyath"
-  aliases:
-  
-  - "Equity Intelligence India"
-
-- id: anil_kumar_goel
-  name: "Anil Kumar Goel"
-  aliases:
-  
-  - "Anil Kumar Goel HUF"
-
-- id: nemish_shah
-  name: "Nemish Shah"
-  aliases:
-  
-  - "Nemish S Shah"
-
-- id: sunil_singhania
-  name: "Sunil Singhania"
-  aliases: []
-
-- id: madhusudan_kela
-  name: "Madhusudan Kela"
-  aliases:
-  
-  - "Madhusudan Kela HUF"
-
-- id: ramesh_damani
-  name: "Ramesh Damani"
-  aliases:
-  
-  - "Ramesh S Damani"
-
-- id: ashish_dhawan
-  name: "Ashish Dhawan"
-  aliases: []
-
-- id: raamdeo_agrawal
-  name: "Raamdeo Agrawal"
-  aliases: []
-
-- id: saurabh_mukherjea
-  name: "Saurabh Mukherjea"
-  aliases: []
-
-==========================================================
-
-DETECTION ENGINE
-
-==========================================================
-
-tracking:
-
-fresh_entry:
-enabled: true
-
-increased_holding:
-enabled: true
-
-decreased_holding:
-enabled: true
-
-confirmed_exit:
-enabled: true
-
-small_cap_entry:
-enabled: true
-
-multi_ace_convergence:
-enabled: true
-minimum_investors: 2
-
-consecutive_accumulation:
-enabled: true
-minimum_quarters: 2
-
-missing_record_means_exit: false
-
-==========================================================
-
-SMALL CAP CLASSIFICATION
-
-==========================================================
-
-small_cap:
-
-enabled: true
-classification_source: "official_exchange_market_cap_ranking"
-fallback_market_cap_inr: null
-unknown_classification_allowed: true
-
-==========================================================
-
-HISTORICAL QUARTERLY COMPARISON
-
-==========================================================
-
-quarterly_tracking:
-
-enabled: true
-compare_previous_quarter: true
-compare_previous_year: true
-preserve_all_history: true
-
-detect:
-- fresh_entry
-- increased_holding
-- decreased_holding
-- confirmed_exit
-- continuous_accumulation
-
-==========================================================
-
-LIVE MONITORING
-
-==========================================================
-
-live_monitoring:
-
-enabled: true
-
-market_hours_only: true
-polling_interval_minutes: 5
-
-monitor:
-- nse_new_filings
-- bse_new_filings
-- shareholding_disclosures
-- investor_name_matches
-- multi_ace_convergence
-
-daily_reconciliation: true
-reconciliation_time: "16:30"
-
-==========================================================
-
-DATA STORAGE
-
-==========================================================
-
-data:
-
-directory: "data/ace-investors"
-
-files:
-filings: "filings.json"
-holdings: "holdings.json"
-events: "events.json"
-state: "state.json"
-
-preserve_source_documents: true
-store_source_urls: true
-store_exchange: true
-store_filing_date: true
-store_quarter: true
-store_share_count: true
-store_holding_percentage: true
-
-==========================================================
-
-ALERT CONFIGURATION
-
-==========================================================
-
-alerts:
-
-enabled: true
-
-app:
-enabled: true
-folder: "ACE Investors"
-
-categories:
-  - "Fresh Entries"
-  - "Accumulation"
-  - "Reduced Holdings"
-  - "Confirmed Exits"
-  - "Small Cap Entries"
-  - "Multi-ACE Stocks"
-  - "Continuous Accumulation"
-
-telegram:
-enabled: true
-category_preference: "ace_investors"
-
-duplicate_alerts: false
-alert_only_new_events: true
-
-==========================================================
-
-ACCURACY AND VALIDATION
-
-==========================================================
-
-validation:
-
-cross_check_nse_bse: true
-verify_company_isin: true
-verify_investor_identity: true
-verify_quarter_end: true
-preserve_original_filing: true
-
-missing_holding:
-classify_as: "unverified"
-confirmed_exit: false
-
-source_priority:
-- "NSE"
-- "BSE"
-
-==========================================================
-
-DISCLAIMER
-
-==========================================================
-
-disclaimer: >
-Data is based on publicly available NSE and BSE exchange disclosures.
-Actual live buying and selling may not be publicly visible.
-Quarterly filings may omit holdings below disclosure thresholds.
-Alerts are informational and are not investment advice.
+name: Share Sanket - ACE Investor Scanner
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    # Every 5 minutes during Indian market hours (approximately)
+    - cron: "*/5 3-10 * * 1-5"
+
+    # Daily reconciliation
+    - cron: "30 11 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ace-investor-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan NSE and BSE ACE Disclosures
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4 PyYAML
+
+      - name: Check required files
+        run: |
+          test -f ace/ace_investor_scanner.py
+          test -f ace_investors.yml
+
+      - name: Run ACE Investor Scanner
+        run: |
+          python ace/ace_investor_scanner.py
+
+      - name: Commit ACE scanner data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/ace-investors/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update ACE investor disclosures"
+            git push
+          else
+            echo "No new ACE data to commit."
+          fi
