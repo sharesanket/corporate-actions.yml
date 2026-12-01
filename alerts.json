@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T19:31:35+05:30",
+ "updated": "2026-12-01T19:35:54+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,34 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106875949",
+   "source_id": "NSE:106875949",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "undisclosed",
+   "order_size": "UNDISCLOSED",
+   "announcement_category": "Power",
+   "exchange": "NSE",
+   "company": "CESC Limited",
+   "symbol": "CESC",
+   "title": "Awarding of order(s)/contract(s)",
+   "details": "CESC Limited has informed the Exchange about Awarding of order(s)/contract(s)",
+   "order_value_crore": null,
+   "current_price": 127.37,
+   "market_cap_crore": 16883.79,
+   "order_percent_of_mcap": null,
+   "trailing_pe": 10.9,
+   "price_to_book": 1.35,
+   "fifty_two_week_high": 204.5,
+   "fifty_two_week_low": 122.15,
+   "time": "01-Dec-2026 19:31:07",
+   "link": "https://nsearchives.nseindia.in/corporate/CESC_01122026193054_1.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 2 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T19:35:34+05:30",
+   "telegram_notified": false
+  },
   {
    "id": "order-NSE:106875889",
    "source_id": "NSE:106875889",
