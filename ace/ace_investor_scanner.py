@@ -1058,3 +1058,7 @@ def make_holding_record(
         "percentage": holding.get("percentage"),
         "source_url": source_url,
         "source
+        "source": holding.get("source") or "unknown",
+    }
+
+    return record
