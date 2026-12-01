@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T15:45:49+05:30",
+ "updated": "2026-12-01T15:50:55+05:30",
  "folders": [
   {
    "id": "emas",
@@ -127,6 +127,35 @@
   }
  ],
  "alerts": [
+  {
+   "id": "order-NSE:106875520",
+   "source_id": "NSE:106875520",
+   "category": "order_wins",
+   "folder": "orders",
+   "subfolder": "small",
+   "order_size": "SMALL ORDER",
+   "announcement_category": "Sugar",
+   "exchange": "NSE",
+   "company": "Ponni Sugars (Erode) Limited",
+   "symbol": "PONNIERODE",
+   "title": "Pendency of Litigation(s)/dispute(s) or the outcome impacting the Company",
+   "details": "Ponni Sugars (Erode) Limited has informed the Exchange about receipt of order from Dispute Resolution Panel (DRP).",
+   "order_value_crore": 36.34,
+   "current_price": 351.75,
+   "market_cap_crore": 302.45,
+   "order_percent_of_mcap": 12.02,
+   "trailing_pe": 5.34,
+   "price_to_book": 0.52,
+   "fifty_two_week_high": 455.0,
+   "fifty_two_week_low": 252.4,
+   "time": "01-Dec-2026 15:49:45",
+   "link": "https://nsearchives.nseindia.in/corporate/PONNIERODE_01122026154836_PonniSugarsDRPorderintimation.pdf",
+   "pdf_text_extracted": true,
+   "pdf_text_status": "Extracted text from 4 PDF page(s). Check the filing for tables or scanned pages.",
+   "detected_at": "2026-12-01T15:50:42+05:30",
+   "telegram_notified": true,
+   "telegram_notified_at": "2026-12-01T15:50:55+05:30"
+  },
   {
    "id": "order-NSE:106875135",
    "source_id": "NSE:106875135",
