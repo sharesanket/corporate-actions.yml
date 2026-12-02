@@ -1151,10 +1151,7 @@ function renderACE(){
  var wrap=el('div',{class:'ace-wrap'});
  content.appendChild(wrap);
 
- wrap.appendChild(el('p',{class:'ace-intro'},
-  {},
-  'ACE Investors tracks public shareholding disclosures from NSE and BSE. These are filing-based updates, not live trade alerts. A first appearance means first appearance in available disclosed data; absence from a filing does not automatically prove an exit.'
- ));
+ wrap.appendChild(el('p',{class:'ace-intro'},'ACE Investors tracks public shareholding disclosures from NSE and BSE. These are filing-based updates, not live trade alerts. A first appearance means first appearance in available disclosed data; absence from a filing does not automatically prove an exit.'));
 
  if(ACE.status){
   var status=el('div',{class:'ace-status'});
@@ -1244,11 +1241,17 @@ function renderACE(){
  rows.forEach(function(r){
   var tr=el('tr');
 
-  var holding='Not available';
+  var percentage=r.percentage;
+  if(percentage==null)percentage=r.holding_pct;
+  if(percentage==null)percentage=r.current_percentage;
 
-  if(r.percentage!=null)holding=r.percentage+'%';
-  else if(r.holding_pct!=null)holding=r.holding_pct+'%';
-  else if(r.shares!=null)holding=Number(r.shares).toLocaleString('en-IN')+' shares';
+  var shares=r.shares;
+  if(shares==null)shares=r.current_shares;
+
+  var holdingParts=[];
+  if(percentage!=null)holdingParts.push(percentage+'%');
+  if(shares!=null)holdingParts.push(Number(shares).toLocaleString('en-IN')+' shares');
+  var holding=holdingParts.join(' · ')||'Not available';
 
   var values=[
    r.company||r.company_name||'Not available',
