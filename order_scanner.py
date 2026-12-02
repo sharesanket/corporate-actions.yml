@@ -379,6 +379,14 @@ ORDER_CONTEXT = re.compile(
     re.I,
 )
 
+AGGREGATE_ORDER_AMOUNT = re.compile(
+    r"\b(?:orders?|contracts?)\s+(?:total(?:l?ing|s)?|aggregat(?:ing|ed|es?)|worth|amounting|valued)\s*(?:to|at|of)?\s*"
+    r"(?:approximately\s+|approx\.?\s+)?"
+    r"(?:₹|\bRs\.?|\bINR)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*"
+    r"(crores?|crs?|cr|lakhs?|lacs?|millions?|mn|billions?|bn)\b",
+    re.I,
+)
+
 ORDER_SIZE_ROW = re.compile(
     r"(?:broad\s+consideration|consideration\s+or\s+size|"
     r"broad\s+consideration\s+or\s+size|"
@@ -439,6 +447,17 @@ def order_value_crore(text):
     flat = re.sub(r"\s+", " ", raw).strip()
 
     if not flat:
+        return None
+
+    # Prefer an explicitly stated aggregate over individual contract amounts.
+    aggregates = {
+        _inr_amount_to_crore(match.group(1), match.group(2))
+        for match in AGGREGATE_ORDER_AMOUNT.finditer(flat)
+    }
+    aggregates.discard(None)
+    if len(aggregates) == 1:
+        return aggregates.pop()
+    if len(aggregates) > 1:
         return None
 
     for label in ORDER_SIZE_ROW.finditer(flat):
