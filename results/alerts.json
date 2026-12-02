@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T08:06:09.156938+05:30",
+  "updated": "2026-12-02T08:10:43.298820+05:30",
   "alerts": [
     {
       "symbol": "SFCTECH",
@@ -110,7 +110,7 @@
       },
       "rating": "Excellent",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T08:06:09.151831+05:30"
+      "processed_at": "2026-12-02T08:10:43.296045+05:30"
     },
     {
       "symbol": "SETCO",
@@ -193,7 +193,7 @@
           "standalone": 4,
           "consolidated": 12
         },
-        "source_file": "tmp9y2xonss.pdf",
+        "source_file": "tmpm6yp7m5k.pdf",
         "method": "pypdf text extraction",
         "missing_values_policy": "Dashes and unrecognised rows remain unavailable",
         "unit_conflict": false,
@@ -240,7 +240,7 @@
       },
       "rating": "Strong",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T08:06:09.151935+05:30"
+      "processed_at": "2026-12-02T08:10:43.296108+05:30"
     },
     {
       "symbol": "ENRIN",
@@ -298,7 +298,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T08:06:09.151982+05:30"
+      "processed_at": "2026-12-02T08:10:43.296133+05:30"
     },
     {
       "symbol": "SIMBHALS",
@@ -356,7 +356,7 @@
       },
       "rating": "Insufficient Data",
       "expectations_rating": "Not Available",
-      "processed_at": "2026-12-02T08:06:09.152024+05:30"
+      "processed_at": "2026-12-02T08:10:43.296154+05:30"
     },
     {
       "symbol": "MKJEWELS",
