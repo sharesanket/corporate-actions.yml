@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: ace-investor-scanner
@@ -131,11 +133,18 @@ jobs:
       # COMMIT AND PUSH
       # -----------------------------------------
       - name: Commit and push ACE scanner data
+        id: save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add data/ace-investors/
+
+          if git diff --cached --quiet -- data/ace-investors/holdings.json data/ace-investors/events.json; then
+            echo "site_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "site_changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
           if ! git diff --cached --quiet; then
             git commit -m "Update ACE investor disclosures"
@@ -146,3 +155,17 @@ jobs:
           else
             echo "No new ACE data to commit."
           fi
+
+      - name: Configure GitHub Pages
+        if: steps.save.outputs.site_changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Share Sanket site
+        if: steps.save.outputs.site_changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publish Share Sanket site
+        if: steps.save.outputs.site_changed == 'true'
+        uses: actions/deploy-pages@v4
