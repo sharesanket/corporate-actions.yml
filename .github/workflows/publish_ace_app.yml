@@ -1,0 +1,49 @@
+name: Publish Share Sanket ACE App
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "firebase-members.js"
+      - "data/ace-investors/holdings.json"
+      - "data/ace-investors/events.json"
+      - "data/ace-investors/filings.json"
+      - ".github/workflows/publish_ace_app.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sharesanket-ace-app-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Share Sanket site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publish Share Sanket site
+        id: deployment
+        uses: actions/deploy-pages@v4
