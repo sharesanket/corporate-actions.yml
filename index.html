@@ -1060,7 +1060,7 @@ function el(tag,attrs,text){
 
 function getType(r){
  var t=String(r.event_type||r.type||r.category||r.change_type||r.activity||'').toLowerCase();
- if(/fresh|new entr|first appear/.test(t))return 'fresh';
+ if(/fresh|new entr|first appear|first[_ -]?observed/.test(t))return 'fresh';
  if(/increas|addition|added/.test(t))return 'increased';
  if(/decreas|reduc|trim/.test(t))return 'decreased';
  if(/exit|sold out|zero holding/.test(t))return 'exited';
@@ -1254,7 +1254,7 @@ function renderACE(){
    r.company||r.company_name||'Not available',
    r.symbol||r.nse_symbol||'—',
    getInvestors(r),
-   r.event_type||r.change_type||r.type||'Disclosure',
+   getType(r)==='fresh'?'First observed':(r.event_type||r.change_type||r.type||'Disclosure'),
    holding,
    r.quarter||r.period||r.filing_date||r.date||'Not available'
   ];
