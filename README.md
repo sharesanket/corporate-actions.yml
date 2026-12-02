@@ -2,7 +2,7 @@
 
 ## Open Share Sanket
 
-https://koturiharish-collab.github.io/corporate-actions.yml/
+https://sharesanket.github.io/corporate-actions.yml/
 
 Open this same link on a phone, tablet, or computer. The app interface requires an approved account; the alert feed file remains publicly readable on GitHub Pages.
 
